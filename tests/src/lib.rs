@@ -20,7 +20,7 @@ use tokio::sync::{mpsc, Mutex};
 use tokio::time::{timeout, Duration};
 use tokio_util::codec::Framed;
 
-/// High-performance Mock Minecraft Backend Server for testing proxy forwarding,
+/// Mock Minecraft backend server for testing proxy forwarding,
 /// Modern Forwarding HMAC-SHA256 verification, and server switching.
 pub struct MockBackendServer {
     pub name: String,

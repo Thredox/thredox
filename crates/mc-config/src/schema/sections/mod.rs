@@ -260,7 +260,7 @@ pub struct StatusConfig {
 impl Default for StatusConfig {
     fn default() -> Self {
         Self {
-            motd: "§bThredox §7- §fUltra High-Concurrency Proxy (1.7.x - 26.x)".to_string(),
+            motd: "<#09add3>A Thredox Server".to_string(),
             max_players: 10000,
             version_name: "1.7.x - 26.x".to_string(),
             protocol_version: 777,

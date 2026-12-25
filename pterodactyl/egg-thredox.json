@@ -7,7 +7,7 @@
     "exported_at": "2026-11-24T00:00:00+00:00",
     "name": "Thredox Proxy (Rust)",
     "author": "github@kerimxy.com",
-    "description": "High-performance, zero-GC Minecraft reverse proxy written in Rust (1.7.x - 26.x, Modern Forwarding HMAC-SHA256 compatible, Prometheus metrics, WASM plugins).",
+    "description": "Minecraft reverse proxy written in Rust (1.7.2 - 26.3, modern forwarding, Prometheus metrics, WASM plugins).",
     "features": [],
     "docker_images": {
         "Thredox Yolks (Debian)": "ghcr.io/thredox/thredox-yolks:debian",

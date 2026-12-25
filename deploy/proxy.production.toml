@@ -1,6 +1,6 @@
 # ==============================================================================
 # Thredox Production Configuration Template (proxy.production.toml)
-# Ultra High-Concurrency, Zero-GC Minecraft Reverse Proxy (1.7.2 - 26.3)
+# Minecraft reverse proxy written in Rust (1.7.2 - 26.3)
 # ==============================================================================
 
 config-version = "2.0"

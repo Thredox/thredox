@@ -1,6 +1,6 @@
 # Thredox WASM Plugin SDK (`thredox-sdk`)
 
-Safe, zero-boilerplate Rust SDK for building sandboxed **Thredox Proxy** WebAssembly plugins (`ABI v1`) compiled to `wasm32-unknown-unknown`.
+Rust SDK for building **Thredox** plugins as WebAssembly modules (`ABI v1`) for the `wasm32-unknown-unknown` target.
 
 Plugins built with `thredox-sdk` run inside Thredox's `wasmi` fuel-metered sandbox (`#![forbid(unsafe_code)]` in plugin crates) with hot-reload support (`/thredox reload`) and per-plugin config isolation (`plugins/<plugin_id>/`).
 

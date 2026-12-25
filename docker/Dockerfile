@@ -16,7 +16,7 @@ RUN HOST_TRIPLE="$(rustc -vV | awk '/^host:/{print $2}')" \
 FROM debian:bookworm-slim AS runtime-base
 
 LABEL org.opencontainers.image.title="Thredox Proxy" \
-      org.opencontainers.image.description="High-performance, zero-GC Minecraft Reverse Proxy in Rust"
+      org.opencontainers.image.description="Minecraft reverse proxy written in Rust"
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl \

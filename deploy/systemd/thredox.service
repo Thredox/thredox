@@ -1,5 +1,5 @@
 [Unit]
-Description=Thredox Ultra High-Concurrency Minecraft Reverse Proxy
+Description=Thredox Minecraft Reverse Proxy
 Documentation=https://github.com/thredox/thredox
 After=network-online.target
 Wants=network-online.target

@@ -18,10 +18,10 @@ use std::path::PathBuf;
 #[command(
     name = "mc-loadgen",
     version,
-    about = "High-concurrency benchmark engine and ultra-fast async mock backend for Minecraft proxies"
+    about = "Benchmark load generator and mock backend server for Thredox"
 )]
 pub struct Cli {
-    /// Run as standalone ultra-fast async Mock Minecraft Backend (1.20.4 / protocol 765)
+    /// Run as a standalone mock Minecraft backend (1.20.4 / protocol 765)
     #[arg(long)]
     pub mock_backend: bool,
 

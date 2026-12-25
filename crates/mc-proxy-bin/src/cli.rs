@@ -17,7 +17,7 @@ pub enum LogFormat {
     name = "thredox",
     author = "Thredox Contributors",
     version,
-    about = "Thredox: Ultra high-concurrency, zero-GC Minecraft Reverse Proxy in Rust"
+    about = "Thredox: Minecraft reverse proxy written in Rust"
 )]
 pub struct Cli {
     /// Path to proxy.toml configuration file

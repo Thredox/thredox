@@ -4,6 +4,6 @@ version.workspace = true
 edition.workspace = true
 authors.workspace = true
 license.workspace = true
-description = "Safe, ergonomic Rust SDK for writing Thredox Proxy WebAssembly (ABI v1) plugins"
+description = "Rust SDK for writing Thredox WebAssembly plugins (ABI v1)"
 
 [dependencies]

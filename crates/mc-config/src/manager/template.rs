@@ -2,7 +2,7 @@
 pub fn default_proxy_toml_template() -> &'static str {
     r#"# ==============================================================================
 # Thredox Proxy Configuration (proxy.toml)
-# High-concurrency, zero-GC Minecraft reverse proxy (1.7.2 - 26.3)
+# Minecraft reverse proxy written in Rust (1.7.2 - 26.3)
 # ==============================================================================
 
 # Configuration schema version.
