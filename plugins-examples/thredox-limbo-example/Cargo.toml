@@ -1,0 +1,13 @@
+[package]
+name = "thredox-limbo-example"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+thredox-sdk = { path = "../../crates/thredox-sdk" }
+

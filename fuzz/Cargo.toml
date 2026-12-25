@@ -1,0 +1,35 @@
+[workspace]
+
+[package]
+name = "mc-proxy-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+bytes = "1.10"
+tokio-util = { version = "0.7", features = ["codec"] }
+mc-protocol = { path = "../crates/mc-protocol" }
+mc-security = { path = "../crates/mc-security" }
+
+[[bin]]
+name = "fuzz_varint_and_framing"
+path = "fuzz_targets/fuzz_varint_and_framing.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "fuzz_handshake_login"
+path = "fuzz_targets/fuzz_handshake_login.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "fuzz_decompression"
+path = "fuzz_targets/fuzz_decompression.rs"
+test = false
+doc = false

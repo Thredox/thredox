@@ -1,0 +1,90 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/mc-protocol",
+    "crates/mc-config",
+    "crates/mc-security",
+    "crates/mc-proxy-core",
+    "crates/mc-proxy-bin",
+    "crates/mc-loadgen",
+    "crates/mc-limbo",
+    "crates/thredox-sdk",
+    "tests",
+]
+exclude = [
+    "plugins-examples",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+authors = ["Thredox Contributors"]
+license = "GPL-3.0-only"
+
+[workspace.dependencies]
+# Async Runtime & Networking
+tokio = { version = "1.43", features = ["full"] }
+tokio-util = { version = "0.7", features = ["codec", "io"] }
+futures-util = { version = "0.3", features = ["sink"] }
+socket2 = { version = "0.5", features = ["all"] }
+bytes = "1.10"
+pin-project-lite = "0.2"
+
+# Error Handling
+thiserror = "2.0"
+anyhow = "1.0"
+
+# Serialization & Config
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.8"
+arc-swap = "1.7"
+base64 = "0.22"
+
+# Cryptography & Compression
+aes = "0.8"
+cfb8 = "0.8"
+rsa = { version = "0.10", features = ["pkcs1v15", "sha1"] }
+sha1 = { version = "0.11", features = ["oid"] }
+sha2 = "0.10"
+getrandom = { version = "0.4", features = ["sys_rng"] }
+md-5 = "0.10"
+hmac = "0.12"
+flate2 = { version = "1.0", default-features = false, features = ["zlib-rs"] }
+num-bigint = "0.4"
+uuid = { version = "1.11", features = ["v3", "v4", "serde"] }
+rand = "0.8"
+
+# HTTP & Network Client (Online Mode)
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
+
+# Concurrency & State
+dashmap = "6.1"
+
+# Observability
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+metrics = "0.24"
+metrics-exporter-prometheus = "0.16"
+
+# CLI
+clap = { version = "4.5", features = ["derive", "env"] }
+
+# Testing & Benchmarking
+proptest = "1.6"
+criterion = { version = "0.5", features = ["async_tokio"] }
+tempfile = "3.16"
+hex = "0.4"
+
+# Internal Workspace Crates
+mc-protocol = { path = "crates/mc-protocol" }
+mc-config = { path = "crates/mc-config" }
+mc-security = { path = "crates/mc-security" }
+mc-proxy-core = { path = "crates/mc-proxy-core" }
+mc-limbo = { path = "crates/mc-limbo" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+

@@ -1,0 +1,38 @@
+groups:
+  - name: thredox_alerts
+    rules:
+      - alert: ThredoxProxyDown
+        expr: up{job="thredox"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Thredox proxy metrics endpoint unreachable"
+          description: "Prometheus cannot scrape {{ $labels.instance }} for more than 30 seconds."
+
+      - alert: ThredoxBackendDown
+        expr: backend_health_status == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Backend server {{ $labels.server }} is unhealthy"
+          description: "Thredox TCP health check reports backend '{{ $labels.server }}' unreachable for >30s."
+
+      - alert: ThredoxHighMemoryUsage
+        expr: thredox_container_memory_limit_bytes > 0 and (thredox_process_rss_bytes / thredox_container_memory_limit_bytes) > 0.85
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Thredox RSS exceeds 85% of container memory limit"
+          description: "Process RSS on {{ $labels.instance }} is above 85% of the configured cgroup/container limit."
+
+      - alert: ThredoxPacketLimiterSpike
+        expr: rate(thredox_packet_limiter_kicks_total[1m]) > 10
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "High Packet Limiter kick rate detected"
+          description: "Packet limiter is kicking >10 connections/sec ({{ $value | printf \"%.1f\" }}/s)."

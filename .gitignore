@@ -1,0 +1,15 @@
+/target
+plugins-examples/target/
+plugins-examples/dist/
+fuzz/target/
+logs/
+dumps/
+*.log
+*.exe
+*.wasm
+forwarding.secret
+benchmarks/.cache/
+benchmarks/.tmp/
+.env
+.DS_Store
+Thumbs.db

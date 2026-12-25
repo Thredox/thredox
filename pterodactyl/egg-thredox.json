@@ -1,0 +1,193 @@
+{
+    "_comment": "DO NOT EDIT: FILE GENERATED AUTOMATICALLY BY PTERODACTYL PANEL - PTERODACTYL.IO",
+    "meta": {
+        "version": "PTDL_v2",
+        "update_url": null
+    },
+    "exported_at": "2026-11-24T00:00:00+00:00",
+    "name": "Thredox Proxy (Rust)",
+    "author": "github@kerimxy.com",
+    "description": "High-performance, zero-GC Minecraft reverse proxy written in Rust (1.7.x - 26.x, Modern Forwarding HMAC-SHA256 compatible, Prometheus metrics, WASM plugins).",
+    "features": [],
+    "docker_images": {
+        "Thredox Yolks (Debian)": "ghcr.io/thredox/thredox-yolks:debian",
+        "Pterodactyl Debian Yolks (Zero-Setup)": "ghcr.io/pterodactyl/yolks:debian"
+    },
+    "file_denylist": [],
+    "startup": "./thredox --config proxy.toml --plain-console",
+    "config": {
+        "files": "{}",
+        "startup": "{\"done\": \"Listening on\"}",
+        "logs": "{}",
+        "stop": "stop"
+    },
+    "scripts": {
+        "installation": {
+            "script": "#!/bin/bash\nset -euo pipefail\n\nmkdir -p /mnt/server\ncd /mnt/server\n\nif ! command -v curl >/dev/null 2>&1 || ! command -v tar >/dev/null 2>&1; then\n    apt-get update\n    apt-get install -y --no-install-recommends curl ca-certificates tar gzip\nfi\n\nARCH=\"$(uname -m)\"\ncase \"${ARCH}\" in\n    x86_64|amd64)\n        TARGET_ARCH=\"x86_64\"\n        ;;\n    aarch64|arm64)\n        TARGET_ARCH=\"aarch64\"\n        ;;\n    *)\n        echo \"[Thredox Installer] Unsupported CPU architecture: ${ARCH}\"\n        exit 1\n        ;;\nesac\n\nASSET_NAME=\"thredox-linux-${TARGET_ARCH}\"\nREPO=\"${GITHUB_REPO:-thredox/thredox}\"\nVERSION=\"${THREDOX_VERSION:-latest}\"\n\ndownload_binary() {\n    local url=\"$1\"\n    echo \"[Thredox Installer] Downloading binary from: ${url}\"\n    case \"${url}\" in\n        *.tar.gz|*.tgz)\n            curl -fSL \"${url}\" -o /tmp/thredox.tar.gz\n            tar -xzf /tmp/thredox.tar.gz -C /tmp\n            if [ -f /tmp/thredox ]; then\n                mv /tmp/thredox /mnt/server/thredox\n            elif [ -f \"/tmp/${ASSET_NAME}\" ]; then\n                mv \"/tmp/${ASSET_NAME}\" /mnt/server/thredox\n            else\n                local extracted\n                extracted=\"$(find /tmp -maxdepth 2 -type f -name 'thredox*' ! -name '*.tar.gz' ! -name '*.tgz' | head -n 1 || true)\"\n                if [ -z \"${extracted}\" ]; then\n                    echo \"[Thredox Installer] Failed to locate thredox binary in archive\"\n                    exit 1\n                fi\n                mv \"${extracted}\" /mnt/server/thredox\n            fi\n            rm -f /tmp/thredox.tar.gz\n            ;;\n        *)\n            curl -fSL \"${url}\" -o /mnt/server/thredox\n            ;;\n    esac\n}\n\nif [ -n \"${DOWNLOAD_URL:-}\" ]; then\n    download_binary \"${DOWNLOAD_URL}\"\nelse\n    if [ \"${VERSION}\" = \"latest\" ]; then\n        API_URL=\"https://api.github.com/repos/${REPO}/releases/latest\"\n        FALLBACK_URL=\"https://github.com/${REPO}/releases/latest/download/${ASSET_NAME}\"\n    else\n        API_URL=\"https://api.github.com/repos/${REPO}/releases/tags/${VERSION}\"\n        FALLBACK_URL=\"https://github.com/${REPO}/releases/download/${VERSION}/${ASSET_NAME}\"\n    fi\n\n    RESOLVED_URL=\"\"\n    if API_JSON=\"$(curl -fsSL -H 'Accept: application/vnd.github+json' \"${API_URL}\" 2>/dev/null || true)\"; then\n        RESOLVED_URL=\"$(printf '%s\\n' \"${API_JSON}\" | grep -oE \"https://[^\\\"]+${ASSET_NAME}(\\.tar\\.gz)?\" | head -n 1 || true)\"\n    fi\n\n    if [ -z \"${RESOLVED_URL}\" ]; then\n        RESOLVED_URL=\"${FALLBACK_URL}\"\n    fi\n\n    download_binary \"${RESOLVED_URL}\"\nfi\n\nchmod +x /mnt/server/thredox\n\necho \"[Thredox Installer] Initializing default proxy.toml and forwarding.secret...\"\n./thredox --config /mnt/server/proxy.toml --init-only\n\necho \"[Thredox Installer] Installation completed successfully!\"\nls -la /mnt/server\n",
+            "container": "ghcr.io/pterodactyl/installers:debian",
+            "entrypoint": "bash"
+        }
+    },
+    "variables": [
+        {
+            "name": "Thredox Version",
+            "description": "Release tag to download from GitHub Releases (e.g. latest or v0.1.0). Ignored if Download URL is provided.",
+            "env_variable": "THREDOX_VERSION",
+            "default_value": "latest",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:64",
+            "field_type": "text"
+        },
+        {
+            "name": "Custom Download URL",
+            "description": "Optional direct URL (raw binary or .tar.gz) for local or private hosting. Overrides GitHub Releases.",
+            "env_variable": "DOWNLOAD_URL",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:512",
+            "field_type": "text"
+        },
+        {
+            "name": "GitHub Repository",
+            "description": "GitHub owner/repo used to fetch releases when Custom Download URL is empty.",
+            "env_variable": "GITHUB_REPO",
+            "default_value": "thredox/thredox",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|max:128",
+            "field_type": "text"
+        },
+        {
+            "name": "Online Mode",
+            "description": "Verify players against Mojang authentication servers (true/false).",
+            "env_variable": "THREDOX_ONLINE_MODE",
+            "default_value": "true",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|in:true,false",
+            "field_type": "text"
+        },
+        {
+            "name": "Forwarding Mode",
+            "description": "Player identity forwarding mode: none, legacy, bungeeguard, or modern.",
+            "env_variable": "THREDOX_FORWARDING_MODE",
+            "default_value": "modern",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|in:none,legacy,bungeeguard,modern",
+            "field_type": "text"
+        },
+        {
+            "name": "Forwarding Secret (Optional Override)",
+            "description": "Optional inline modern forwarding secret override. Leave empty to automatically use forwarding.secret.",
+            "env_variable": "THREDOX_FORWARDING_SECRET",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:256",
+            "field_type": "text"
+        },
+        {
+            "name": "HAProxy Protocol",
+            "description": "Enable HAProxy PROXY protocol v1/v2 parsing on incoming client connections (true/false).",
+            "env_variable": "THREDOX_HAPROXY_PROTOCOL",
+            "default_value": "false",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|in:true,false",
+            "field_type": "text"
+        },
+        {
+            "name": "Configuration Switch Mode",
+            "description": "1.20.2+ reconfiguration mode during server switch: strict (Vanilla) or in_play (bots).",
+            "env_variable": "THREDOX_CONFIG_SWITCH_MODE",
+            "default_value": "strict",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|in:strict,in_play",
+            "field_type": "text"
+        },
+        {
+            "name": "Metrics Enabled",
+            "description": "Enable Prometheus HTTP metrics endpoint (/metrics) (true/false).",
+            "env_variable": "THREDOX_METRICS_ENABLED",
+            "default_value": "true",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|in:true,false",
+            "field_type": "text"
+        },
+        {
+            "name": "Metrics Port",
+            "description": "HTTP port for Prometheus /metrics endpoint.",
+            "env_variable": "THREDOX_METRICS_PORT",
+            "default_value": "9090",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|integer|between:1,65535",
+            "field_type": "text"
+        },
+        {
+            "name": "Log Level",
+            "description": "Tracing verbosity filter: trace, debug, info, warn, or error.",
+            "env_variable": "THREDOX_LOG_LEVEL",
+            "default_value": "info",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|in:trace,debug,info,warn,error",
+            "field_type": "text"
+        },
+        {
+            "name": "Log Format",
+            "description": "Console log format: pretty, text, or json.",
+            "env_variable": "THREDOX_LOG_FORMAT",
+            "default_value": "pretty",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|in:pretty,text,json",
+            "field_type": "text"
+        },
+        {
+            "name": "Server MOTD (Optional Override)",
+            "description": "Optional MOTD override. Leave empty to use motd from proxy.toml.",
+            "env_variable": "THREDOX_MOTD",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:512",
+            "field_type": "text"
+        },
+        {
+            "name": "Max Players",
+            "description": "Maximum player count advertised in Server List Ping.",
+            "env_variable": "THREDOX_MAX_PLAYERS",
+            "default_value": "1000",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|integer|between:1,2147483647",
+            "field_type": "text"
+        },
+        {
+            "name": "GS4 Query Enabled",
+            "description": "Enable GS4 UDP Query listener (true/false).",
+            "env_variable": "THREDOX_QUERY_ENABLED",
+            "default_value": "false",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|in:true,false",
+            "field_type": "text"
+        },
+        {
+            "name": "GS4 Query Port",
+            "description": "UDP port for GS4 Query protocol.",
+            "env_variable": "THREDOX_QUERY_PORT",
+            "default_value": "25577",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|integer|between:1,65535",
+            "field_type": "text"
+        }
+    ]
+}

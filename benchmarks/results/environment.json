@@ -1,0 +1,15 @@
+{
+  "timestamp_utc": "2026-11-26T23:10:00Z",
+  "cpu_name": "Intel(R) Xeon(R) CPU E5-2698 v4 @ 2.20GHz",
+  "logical_processors": 4,
+  "total_ram_gib": 7.8,
+  "os_name": "Debian GNU/Linux 13 (trixie)",
+  "kernel": "6.12.107+deb13-cloud-amd64",
+  "arch": "x86_64",
+  "rustc_version": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "rlimit_nofile": 65535,
+  "compression_threshold": 256,
+  "compression_level": 6,
+  "forwarding_mode": "modern",
+  "protocol_version": 765
+}

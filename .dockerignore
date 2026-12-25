@@ -1,0 +1,13 @@
+target/
+plugins-examples/target/
+plugins-examples/dist/
+.git/
+fuzz/
+benchmarks/.cache/
+benchmarks/.tmp/
+logs/
+dumps/
+*.exe
+*.wasm
+*.log
+forwarding.secret

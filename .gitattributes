@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.ps1 text eol=crlf
+
+# Binary assets are never line-ending converted
+*.der binary
+*.gz binary

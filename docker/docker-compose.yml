@@ -1,0 +1,48 @@
+services:
+  thredox:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: thredox-proxy
+    restart: unless-stopped
+    ports:
+      - "25565:25565/tcp"
+      - "25577:25577/udp"
+      - "9090:9090/tcp"
+    environment:
+      THREDOX_PORT: "25565"
+      THREDOX_ONLINE_MODE: "true"
+      THREDOX_FORWARDING_MODE: "modern"
+      THREDOX_QUERY_ENABLED: "true"
+      THREDOX_QUERY_PORT: "25577"
+      THREDOX_METRICS_ENABLED: "true"
+      THREDOX_METRICS_PORT: "9090"
+      THREDOX_LOG_LEVEL: "info"
+      THREDOX_LOG_FORMAT: "pretty"
+    volumes:
+      - thredox_data:/data
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: thredox-prometheus
+    restart: unless-stopped
+    ports:
+      - "9091:9090"
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        cat <<'EOF' > /tmp/prometheus.yml
+        global:
+          scrape_interval: 10s
+        scrape_configs:
+          - job_name: 'thredox'
+            static_configs:
+              - targets: ['thredox:9090']
+        EOF
+        exec /bin/prometheus --config.file=/tmp/prometheus.yml --storage.tsdb.path=/prometheus
+    depends_on:
+      - thredox
+
+volumes:
+  thredox_data:

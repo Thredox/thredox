@@ -1,0 +1,17 @@
+[package]
+name = "mc-limbo"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+mc-protocol.workspace = true
+bytes.workspace = true
+thiserror.workspace = true
+flate2.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+

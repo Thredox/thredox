@@ -1,0 +1,146 @@
+# ==============================================================================
+# Thredox Production Configuration Template (proxy.production.toml)
+# Ultra High-Concurrency, Zero-GC Minecraft Reverse Proxy (1.7.2 - 26.3)
+# ==============================================================================
+
+config-version = "2.0"
+
+# Public listener address (overridden automatically by SERVER_PORT / THREDOX_PORT if present).
+# When running behind HAProxy (deploy/haproxy/haproxy.cfg), bind to 127.0.0.1:25570 and enable haproxy-protocol.
+bind = "0.0.0.0:25565"
+
+# Server List Ping MOTD (supports MiniMessage tags and legacy formatting).
+motd = "<gradient:#00d4ff:#00ff88>Thredox Network</gradient> <dark_gray>|</dark_gray> <white>1.7.x - 26.x</white>"
+
+# Maximum player count displayed in Server List Ping responses.
+show-max-players = 1000
+
+# Verify players with Mojang session servers. Keep true in public production networks.
+online-mode = true
+
+# Enforce Mojang public-key authentication on 1.19 - 1.19.2 logins.
+force-key-authentication = true
+
+# Reject players whose client ISP/AS differs from Mojang's session verification record.
+prevent-client-proxy-connections = false
+
+# Player identity forwarding mode: "modern", "bungeeguard", "legacy", or "none".
+player-info-forwarding-mode = "modern"
+
+# External secret file (auto-generated with 32 CSPRNG chars on first boot if absent; never overwritten).
+forwarding-secret-file = "forwarding.secret"
+
+# Announce Forge marker in Server List Ping responses.
+announce-forge = false
+
+# Kick existing player session when the same UUID joins from another location.
+kick-existing-players = true
+
+# Forward status ping metadata from backend servers: "DISABLED", "MODS", "DESCRIPTION", "ALL".
+ping-passthrough = "DISABLED"
+
+# Expose up to 10 online player names in Server List Ping hover sample.
+sample-players-in-ping = false
+
+# Include player IP addresses in connection/disconnect logs (set false for strict anonymity).
+enable-player-address-logging = true
+
+# Default localization file stem in lang/ used for console output and fallback messages.
+default-language = "en_us"
+
+# Automatically localize in-game messages based on each player's client language setting.
+use-client-locale = true
+
+[servers]
+lobby = "127.0.0.1:25569"
+survival = "127.0.0.1:25567"
+fallback = "127.0.0.1:25568"
+
+try = [
+  "lobby",
+  "fallback",
+]
+
+restricted = []
+
+[forced-hosts]
+"play.example.com" = [
+  "lobby",
+]
+"survival.example.com" = [
+  "survival",
+]
+
+[advanced]
+compression-threshold = 256
+compression-level = -1
+login-ratelimit = 3000
+connection-timeout = 5000
+read-timeout = 30000
+haproxy-protocol = false
+tcp-fast-open = true
+bungee-plugin-message-channel = true
+show-ping-requests = false
+failover-on-unexpected-server-disconnect = true
+announce-proxy-commands = true
+log-command-executions = false
+log-player-connections = true
+accepts-transfers = false
+enable-reuse-port = false
+command-rate-limit = 50
+forward-commands-if-rate-limited = true
+kick-after-rate-limited-commands = 10
+tab-complete-rate-limit = 10
+kick-after-rate-limited-tab-completes = 20
+configuration-switch-mode = "strict"
+load-balancing = "least-connections"
+fallback-enabled = true
+signed-chat-policy = "acknowledge"
+
+[query]
+enabled = false
+port = 25577
+map = "Thredox"
+show-plugins = false
+
+[logging]
+level = "info"
+directory = "logs"
+max-file-size-mb = 20
+max-archived-files = 30
+compress-archives = true
+
+[metrics]
+enabled = true
+# Bind to 127.0.0.1:9090 for local Prometheus / SSH tunnel, or 0.0.0.0:9090 inside isolated Docker network.
+bind = "127.0.0.1:9090"
+
+[permissions]
+admin-users = []
+default-permissions = [
+  "thredox.command.server",
+  "thredox.command.glist",
+  "thredox.command.info",
+]
+
+[plugins]
+directory = "plugins"
+
+[security]
+max-connections-per-ip = 25
+rate-limit-per-second = 15
+rate-limit-burst = 30
+handshake-timeout-secs = 5
+login-timeout-secs = 10
+max-packet-size = 2097152
+max-decompressed-size = 8388608
+
+[packet-limiter]
+interval = 7
+packets-per-second = 500
+bytes-per-second = 1048576
+decompressed-bytes-per-second = 5242880
+
+[commands.aliases]
+hub = "server lobby"
+l = "server lobby"

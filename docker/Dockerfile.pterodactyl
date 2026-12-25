@@ -1,0 +1,52 @@
+FROM rust:1.92-alpine AS builder
+
+RUN apk add --no-cache musl-dev linux-headers cmake
+
+WORKDIR /src
+
+COPY Cargo.toml Cargo.lock ./
+COPY crates crates
+COPY tests tests
+
+RUN HOST_TRIPLE="$(rustc -vV | awk '/^host:/{print $2}')" \
+    && RUSTFLAGS="-C target-feature=+crt-static" cargo build --release --target "${HOST_TRIPLE}" --bin thredox \
+    && mkdir -p target/release \
+    && cp "target/${HOST_TRIPLE}/release/thredox" target/release/thredox
+
+FROM debian:bookworm-slim AS runtime-base
+
+LABEL author="Thredox Contributors" \
+      org.opencontainers.image.title="Thredox Pterodactyl Yolks" \
+      org.opencontainers.image.description="Pterodactyl Yolks runtime image for Thredox Rust Minecraft Proxy"
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl iproute2 tzdata \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd -g 988 container \
+    && useradd -u 988 -g 988 -d /home/container -m -s /bin/bash container
+
+# Image assembled from a binary already built for the target platform
+# (dist/<docker-arch>/thredox). Used by the release workflow via target: prebuilt.
+FROM runtime-base AS prebuilt
+ARG TARGETARCH
+COPY dist/${TARGETARCH}/thredox /usr/local/bin/thredox
+COPY docker/entrypoint.sh /entrypoint.sh
+RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /usr/local/bin/thredox /entrypoint.sh
+
+USER container
+ENV USER=container HOME=/home/container
+WORKDIR /home/container
+
+CMD ["/bin/bash", "/entrypoint.sh"]
+
+# Image that compiles Thredox from source. Default target for local builds.
+FROM runtime-base AS source
+COPY --from=builder /src/target/release/thredox /usr/local/bin/thredox
+COPY docker/entrypoint.sh /entrypoint.sh
+RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /usr/local/bin/thredox /entrypoint.sh
+
+USER container
+ENV USER=container HOME=/home/container
+WORKDIR /home/container
+
+CMD ["/bin/bash", "/entrypoint.sh"]

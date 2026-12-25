@@ -1,0 +1,23 @@
+[package]
+name = "mc-integration-tests"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+tokio = { workspace = true, features = ["full", "test-util"] }
+tokio-util = { workspace = true }
+bytes = { workspace = true }
+serde_json = { workspace = true }
+uuid = { workspace = true }
+anyhow = { workspace = true }
+futures-util = { workspace = true }
+
+mc-protocol = { workspace = true }
+
+[dev-dependencies]
+arc-swap = { workspace = true }
+rsa = { workspace = true }
+mc-config = { workspace = true }
+mc-proxy-core = { workspace = true }

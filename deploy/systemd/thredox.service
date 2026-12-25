@@ -1,0 +1,40 @@
+[Unit]
+Description=Thredox Ultra High-Concurrency Minecraft Reverse Proxy
+Documentation=https://github.com/thredox/thredox
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=thredox
+Group=thredox
+WorkingDirectory=/srv/thredox
+
+Environment=THREDOX_PLAIN_CONSOLE=true
+Environment=THREDOX_LOG_LEVEL=info
+Environment=THREDOX_LOG_FORMAT=text
+
+ExecStart=/srv/thredox/thredox --config /srv/thredox/proxy.toml --plain-console
+ExecReload=/bin/kill -HUP $MAINPID
+KillSignal=SIGTERM
+TimeoutStopSec=15
+Restart=on-failure
+RestartSec=3
+
+# High concurrency socket descriptors
+LimitNOFILE=65536
+
+# Security hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/srv/thredox
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

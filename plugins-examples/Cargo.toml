@@ -1,0 +1,21 @@
+[workspace]
+resolver = "2"
+members = [
+    "thredox-hub",
+    "thredox-maintenance",
+    "thredox-announcer",
+    "thredox-limbo-example",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+authors = ["Thredox Contributors"]
+license = "GPL-3.0-only"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

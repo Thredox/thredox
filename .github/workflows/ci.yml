@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check-and-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain with wasm32 target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            . -> target
+            plugins-examples -> plugins-examples/target
+
+      - name: Check formatting (workspace)
+        run: cargo fmt --all -- --check
+
+      - name: Check formatting (plugins-examples)
+        run: cargo fmt --manifest-path plugins-examples/Cargo.toml --all -- --check
+
+      - name: Run Clippy (workspace)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Run Clippy (plugins-examples wasm32)
+        run: cargo clippy --manifest-path plugins-examples/Cargo.toml --target wasm32-unknown-unknown --all-targets -- -D warnings
+
+      - name: Build example WASM plugins (wasm32-unknown-unknown)
+        run: cargo build --manifest-path plugins-examples/Cargo.toml --target wasm32-unknown-unknown --release
+
+      - name: Run workspace tests
+        run: cargo test --workspace

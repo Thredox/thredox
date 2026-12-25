@@ -1,0 +1,42 @@
+[package]
+name = "mc-proxy-core"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+
+[dependencies]
+tokio = { workspace = true }
+tokio-util = { workspace = true }
+futures-util = { workspace = true }
+bytes = { workspace = true }
+pin-project-lite = { workspace = true }
+rand = { workspace = true }
+socket2 = { workspace = true }
+thiserror = { workspace = true }
+dashmap = { workspace = true }
+arc-swap = { workspace = true }
+reqwest = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+toml = { workspace = true }
+uuid = { workspace = true }
+tracing = { workspace = true }
+metrics = { workspace = true }
+sysinfo = "0.33"
+base64 = { workspace = true }
+
+mc-protocol = { workspace = true }
+mc-config = { workspace = true }
+mc-security = { workspace = true }
+mc-limbo = { workspace = true }
+wasmi = "0.40"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+tokio-tfo = "0.4"
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "time"] }
+wat = "1.263.0"
+tempfile = { workspace = true }
+flate2 = { workspace = true }

@@ -1,0 +1,186 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  build-binaries:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            asset_name: thredox-linux-x86_64
+            ext: ""
+            is_linux: true
+            cross: false
+          - os: ubuntu-latest
+            target: aarch64-unknown-linux-musl
+            asset_name: thredox-linux-aarch64
+            ext: ""
+            is_linux: true
+            cross: true
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            asset_name: thredox-windows-x86_64.exe
+            ext: ".exe"
+            is_linux: false
+            cross: false
+
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Install Linux musl build toolchain
+        if: matrix.is_linux
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y musl-tools cmake ninja-build file
+
+      - name: Setup Zig for ARM64 musl cross-compilation
+        if: matrix.cross
+        uses: mlugg/setup-zig@v2
+
+      - name: Install cargo-zigbuild
+        if: matrix.cross
+        uses: taiki-e/install-action@cargo-zigbuild
+
+      - name: Build static Linux x86_64 musl release binary
+        if: matrix.target == 'x86_64-unknown-linux-musl'
+        env:
+          RUSTFLAGS: "-C target-feature=+crt-static"
+          CC_x86_64_unknown_linux_musl: musl-gcc
+          CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER: musl-gcc
+        run: cargo build --release --target ${{ matrix.target }} --bin thredox
+
+      - name: Build static Linux ARM64 musl release binary
+        if: matrix.target == 'aarch64-unknown-linux-musl'
+        env:
+          RUSTFLAGS: "-C target-feature=+crt-static"
+        run: cargo zigbuild --release --target ${{ matrix.target }} --bin thredox
+
+      - name: Build Windows release binary
+        if: matrix.os == 'windows-latest'
+        run: cargo build --release --target ${{ matrix.target }} --bin thredox
+
+      - name: Verify static linkage (no dynamic libc/GLIBC dependency)
+        if: matrix.is_linux
+        shell: bash
+        run: |
+          BIN="target/${{ matrix.target }}/release/thredox"
+          file "$BIN"
+          LDD_OUT="$(ldd "$BIN" 2>&1 || true)"
+          echo "ldd output: $LDD_OUT"
+          if echo "$LDD_OUT" | grep -qiE 'libc\.so|libstdc\+\+\.so|GLIBC_'; then
+            echo "ERROR: Dynamic libc/GLIBC dependency detected!"
+            exit 1
+          fi
+          if ! echo "$LDD_OUT" | grep -qiE 'not a dynamic executable|statically linked'; then
+            echo "ERROR: Expected static binary from ldd output!"
+            exit 1
+          fi
+
+      - name: Package release artifacts
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp "target/${{ matrix.target }}/release/thredox${{ matrix.ext }}" "dist/${{ matrix.asset_name }}"
+          if [ -z "${{ matrix.ext }}" ]; then
+            tar -czf "dist/${{ matrix.asset_name }}.tar.gz" -C dist "${{ matrix.asset_name }}"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.target }}
+          path: dist/*
+
+  publish-release:
+    needs: build-binaries
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Generate SHA256 checksums
+        run: |
+          cd artifacts
+          rm -f SHA256SUMS.txt
+          sha256sum thredox-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*
+          generate_release_notes: true
+
+  docker:
+    needs: publish-release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Download Linux release binaries
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-*-unknown-linux-musl
+          path: artifacts
+          merge-multiple: true
+
+      - name: Stage binaries per Docker platform
+        run: |
+          mkdir -p dist/amd64 dist/arm64
+          cp artifacts/thredox-linux-x86_64 dist/amd64/thredox
+          cp artifacts/thredox-linux-aarch64 dist/arm64/thredox
+          chmod +x dist/amd64/thredox dist/arm64/thredox
+
+      - name: Resolve lowercase registry owner
+        id: owner
+        run: echo "name=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Pterodactyl Yolks multi-arch image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile.pterodactyl
+          target: prebuilt
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ghcr.io/${{ steps.owner.outputs.name }}/thredox-yolks:debian
+            ghcr.io/${{ steps.owner.outputs.name }}/thredox-yolks:${{ github.ref_name }}
+
+      - name: Build and push standalone production image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          target: prebuilt
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ghcr.io/${{ steps.owner.outputs.name }}/thredox:latest
+            ghcr.io/${{ steps.owner.outputs.name }}/thredox:${{ github.ref_name }}
