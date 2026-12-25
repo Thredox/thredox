@@ -181,7 +181,10 @@ pub struct ProcessMemoryStats {
 
 /// Returns the current proxy process RSS and virtual memory usage in bytes.
 pub fn current_process_memory_stats() -> ProcessMemoryStats {
-    let mut sys = sysinfo::System::new();
+    // sysinfo can fail to start on a platform it does not fully support.
+    let Ok(mut sys) = sysinfo::System::new() else {
+        return ProcessMemoryStats::default();
+    };
     if let Ok(pid) = sysinfo::get_current_pid() {
         sys.refresh_processes(sysinfo::ProcessesToUpdate::Some(&[pid]), true);
         if let Some(proc_info) = sys.process(pid) {
@@ -207,6 +210,15 @@ pub fn record_memory_metrics() {
     metrics::gauge!("thredox_container_memory_limit_bytes").set(limit_bytes as f64);
 }
 
+/// Returns the total and the used system memory in bytes, or zeroes if it cannot be read.
+fn system_memory_bytes() -> (u64, u64) {
+    let Ok(mut sys) = sysinfo::System::new() else {
+        return (0, 0);
+    };
+    sys.refresh_memory();
+    (sys.total_memory(), sys.used_memory())
+}
+
 pub(super) fn format_memory_summary_line(i18n: &I18nCatalog, loc: Option<&str>) -> String {
     let rss_bytes = current_process_rss_bytes();
     let rss_mb = format!("{:.1}", rss_bytes as f64 / (1024.0 * 1024.0));
@@ -219,9 +231,8 @@ pub(super) fn format_memory_summary_line(i18n: &I18nCatalog, loc: Option<&str>) 
             &[("rss", &rss_mb), ("limit", &limit_mb), ("pct", &pct)],
         )
     } else {
-        let mut sys = sysinfo::System::new();
-        sys.refresh_memory();
-        let total_mb = format!("{:.1}", sys.total_memory() as f64 / (1024.0 * 1024.0));
+        let (total_bytes, _) = system_memory_bytes();
+        let total_mb = format!("{:.1}", total_bytes as f64 / (1024.0 * 1024.0));
         i18n.tr(
             loc,
             "command.thredox.info.memory-system",
@@ -261,10 +272,9 @@ pub(super) fn format_heap_status_line(
             ],
         )
     } else {
-        let mut sys = sysinfo::System::new();
-        sys.refresh_memory();
-        let used_mb = format!("{:.1}", sys.used_memory() as f64 / (1024.0 * 1024.0));
-        let total_mb = format!("{:.1}", sys.total_memory() as f64 / (1024.0 * 1024.0));
+        let (total_bytes, used_bytes) = system_memory_bytes();
+        let used_mb = format!("{:.1}", used_bytes as f64 / (1024.0 * 1024.0));
+        let total_mb = format!("{:.1}", total_bytes as f64 / (1024.0 * 1024.0));
         i18n.tr(
             loc,
             "command.thredox.heap.system",

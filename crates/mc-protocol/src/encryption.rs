@@ -1,7 +1,6 @@
 use crate::error::ProtocolError;
 use aes::Aes128;
-use cfb8::cipher::inout::InOutBuf;
-use cfb8::cipher::{BlockDecryptMut, BlockEncryptMut, KeyIvInit};
+use cfb8::cipher::KeyIvInit;
 use num_bigint::BigInt;
 use rsa::pkcs1v15::SigningKey;
 use rsa::pkcs8::EncodePublicKey;
@@ -26,10 +25,7 @@ impl Aes128Cfb8Encryptor {
     }
 
     pub fn encrypt(&mut self, data: &mut [u8]) {
-        let inout = InOutBuf::from(&mut data[..]);
-        let (blocks, tail) = inout.into_chunks();
-        debug_assert_eq!(tail.len(), 0);
-        self.cipher.encrypt_blocks_inout_mut(blocks);
+        self.cipher.encrypt(data);
     }
 }
 
@@ -46,10 +42,7 @@ impl Aes128Cfb8Decryptor {
     }
 
     pub fn decrypt(&mut self, data: &mut [u8]) {
-        let inout = InOutBuf::from(&mut data[..]);
-        let (blocks, tail) = inout.into_chunks();
-        debug_assert_eq!(tail.len(), 0);
-        self.cipher.decrypt_blocks_inout_mut(blocks);
+        self.cipher.decrypt(data);
     }
 }
 

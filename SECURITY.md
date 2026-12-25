@@ -22,5 +22,5 @@ We aim to acknowledge reports within 48 hours and coordinate a fix before public
 ## Built-In Security Architecture
 
 - **Memory Safety:** every `crates/mc-*` crate is compiled with `#![forbid(unsafe_code)]`.
-- **WASM Sandbox:** Plugins execute in `wasmi` with deterministic fuel metering (`2,000,000` instructions per hook) and strict path-jailed file I/O (`plugins/<plugin_id>/`, rejecting `..`, separators, symlinks, and files `> 256 KiB`).
+- **WASM Sandbox:** Plugins execute in `wasmi` with deterministic fuel metering (`4,000,000` instructions per hook) and strict path-jailed file I/O (`plugins/<plugin_id>/`, rejecting `..`, separators, symlinks, and files `> 256 KiB`).
 - **Network Defenses:** Per-IP token-bucket rate limiting, concurrent connection caps, Slowloris handshake/login timeouts, decompression bomb caps (`max_decompressed_size`), and per-session packet/bandwidth sliding limiters.

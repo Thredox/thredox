@@ -4,7 +4,7 @@ use crate::text_component::TextComponent;
 use arc_swap::ArcSwap;
 use mc_config::ProxyConfig;
 use mc_protocol::ProtocolVersion;
-use rand::RngCore;
+use rand::Rng;
 use std::collections::HashMap;
 use std::net::{IpAddr, SocketAddr};
 use std::sync::Arc;
@@ -40,7 +40,7 @@ impl QueryChallengeStore {
                 self.entries.remove(&oldest_ip);
             }
         }
-        let raw = rand::thread_rng().next_u32() & 0x7FFF_FFFF;
+        let raw = rand::rng().next_u32() & 0x7FFF_FFFF;
         let token = if raw == 0 { 1 } else { raw as i32 };
         self.entries.insert(
             ip,

@@ -122,7 +122,7 @@ pub async fn start_mock_backend(cfg: MockBackendConfig) -> Result<MockBackendHan
     let sock = Socket::new(domain, Type::STREAM, None)?;
     sock.set_reuse_address(true)?;
     sock.set_nonblocking(true)?;
-    sock.set_nodelay(true)?;
+    sock.set_tcp_nodelay(true)?;
     sock.bind(&cfg.bind_addr.into())
         .with_context(|| format!("failed binding mock backend game port {}", cfg.bind_addr))?;
     sock.listen(4096)?;

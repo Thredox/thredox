@@ -1,5 +1,7 @@
+use std::hint::black_box;
+
 use bytes::{Bytes, BytesMut};
-use criterion::{black_box, criterion_group, criterion_main, BenchmarkId, Criterion, Throughput};
+use criterion::{criterion_group, criterion_main, BenchmarkId, Criterion, Throughput};
 use mc_protocol::{
     compress, decompress, peek_varint, write_varint, Aes128Cfb8Decryptor, Aes128Cfb8Encryptor,
     MinecraftCodec, RawPacket,

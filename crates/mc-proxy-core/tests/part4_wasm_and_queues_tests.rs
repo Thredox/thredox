@@ -516,7 +516,7 @@ fn test_part4_slow_wasm_hook_does_not_block_async_worker_and_preserves_context()
         let plugins_dir = tmp_wasm.path().join("plugins");
         std::fs::create_dir_all(&plugins_dir).expect("mkdir plugins");
 
-        // Slow plugin consuming ~1.5M fuel per on_player_chat while writing progress flags.
+        // Slow plugin consuming ~2.9M fuel per on_player_chat while writing progress flags.
         let slow_wat = r#"
             (module
                 (import "env" "thredox_config_write" (func $cfg_write (param i32 i32 i32 i32) (result i32)))
@@ -550,7 +550,7 @@ fn test_part4_slow_wasm_hook_does_not_block_async_worker_and_preserves_context()
                     (drop (call $cfg_write (i32.const 128) (i32.const 11) (i32.const 160) (i32.const 7)))
                     (local.set $i (i32.const 0))
                     (local.set $acc (i32.const 1))
-                    ;; ~220_000 iterations * ~7 instrs = ~1.54M fuel (< 2M fuel limit)
+                    ;; ~220_000 iterations * ~13 fuel = ~2.86M fuel (< 4M fuel limit)
                     (loop $spin
                         (local.set $acc (i32.add (local.get $acc) (local.get $i)))
                         (local.set $i (i32.add (local.get $i) (i32.const 1)))

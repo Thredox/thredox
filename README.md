@@ -19,7 +19,7 @@ Thredox is a Minecraft reverse proxy written in Rust. Players connect to the pro
 
 ## Requirements
 
-- Rust (stable)
+- Rust 1.95 or newer
 - A C compiler and CMake, which the TLS library needs to build
 
 Building plugins or running the tests also needs the `wasm32-unknown-unknown` target:

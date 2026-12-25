@@ -21,7 +21,11 @@ use std::sync::{Arc, Mutex, Weak};
 use tracing::warn;
 use uuid::Uuid;
 
-pub(crate) const WASM_FUEL_BUDGET: u64 = 2_000_000;
+/// Fuel one plugin call may spend. wasmi 2 charges one unit per executed wasm instruction,
+/// including the local access and constants its predecessor folded away, so the same plugin
+/// code needs almost twice the units it needed before. The limbo example spends about
+/// 2.6 million while loading; this budget keeps the head room the earlier 2 million gave it.
+pub(crate) const WASM_FUEL_BUDGET: u64 = 4_000_000;
 pub(crate) const WASM_PAGE_BYTES: usize = 65_536;
 pub const WASM_MAX_MEMORY_PAGES: u32 = 256;
 pub const WASM_MAX_MEMORY_BYTES: usize = (WASM_MAX_MEMORY_PAGES as usize) * WASM_PAGE_BYTES;
@@ -32,7 +36,7 @@ pub(crate) const LEGACY_SCRATCH_BASE: usize = 32_768;
 pub(crate) fn default_wasm_store_limits() -> wasmi::StoreLimits {
     wasmi::StoreLimitsBuilder::new()
         .memory_size(WASM_MAX_MEMORY_BYTES)
-        .table_elements(WASM_MAX_TABLE_ELEMENTS)
+        .table_elements(WASM_MAX_TABLE_ELEMENTS as usize)
         .instances(16)
         .tables(16)
         .memories(4)
@@ -177,7 +181,7 @@ fn instantiate_wasm_runtime(
     store.limiter(|state| &mut state.limits);
     let _ = store.set_fuel(WASM_FUEL_BUDGET);
 
-    let instance = linker.instantiate(&mut store, module)?.start(&mut store)?;
+    let instance = linker.instantiate_and_start(&mut store, module)?;
     let exports = ExportedWasmHooks::detect(&instance, &store);
     let runtime = Arc::new(ManagedWasmRuntime::new(WasmPluginRuntime {
         store,

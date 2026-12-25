@@ -105,6 +105,32 @@ fn test_modern_forwarding_lifecycle() {
 }
 
 #[test]
+fn test_modern_forwarding_signature_matches_reference_hmac() {
+    // The signature is HMAC-SHA256 over the payload that follows it. Both expected values were
+    // derived outside the Rust crypto crates: the payload from the forwarding format (version 1,
+    // address, UUID, name, no properties) and the signature with Python's hmac module.
+    let secret = b"thredox-test-forwarding-secret";
+    let profile = PlayerProfile {
+        id: Uuid::parse_str("069a79f4-44e9-4726-a5be-fca90e38aaf5").expect("valid UUID"),
+        name: "Steve".to_string(),
+        properties: Vec::new(),
+    };
+
+    let data = create_modern_forwarding_data(secret, "203.0.113.7:54321", &profile, 1)
+        .expect("create forwarding data");
+
+    let payload = hex::decode(concat!(
+        "01113230332e302e3131332e373a3534333231069a79f444e94726a5befca90e",
+        "38aaf505537465766500"
+    ))
+    .expect("reference payload is hex");
+    assert_eq!(&data[32..], payload, "payload layout");
+    let signature = hex::decode("fb37806bfb9d3cb40ccc3a071ec75db1fbf35777353f0653e522b4f6103df82a")
+        .expect("reference signature is hex");
+    assert_eq!(&data[..32], signature, "HMAC-SHA256 over the payload");
+}
+
+#[test]
 fn test_legacy_and_bungeeguard_forwarding_payload() {
     let profile = PlayerProfile {
         id: Uuid::parse_str("a01e3843-e521-3998-958a-f459800e4d11").unwrap(),

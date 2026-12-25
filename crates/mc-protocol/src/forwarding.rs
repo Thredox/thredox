@@ -3,7 +3,7 @@ use crate::string::{read_string, write_string};
 use crate::uuid_helper::{read_uuid, write_uuid};
 use crate::varint::{read_varint, write_varint};
 use bytes::{Buf, BufMut, BytesMut};
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use serde::{Deserialize, Serialize};
 use sha2::Sha256;
 use uuid::Uuid;
