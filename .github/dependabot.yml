@@ -1,0 +1,26 @@
+# Dependabot opens pull requests that bring dependencies and GitHub Actions up to date.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: "/"
+    schedule:
+      interval: weekly
+    groups:
+      cargo-workspace:
+        patterns: ["*"]
+
+  - package-ecosystem: cargo
+    directory: "/plugins-examples"
+    schedule:
+      interval: weekly
+    groups:
+      cargo-plugins:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ["*"]
