@@ -26,7 +26,7 @@ license = "GPL-3.0-only"
 tokio = { version = "1.43", features = ["full"] }
 tokio-util = { version = "0.7", features = ["codec", "io"] }
 futures-util = { version = "0.3", features = ["sink"] }
-socket2 = { version = "0.5", features = ["all"] }
+socket2 = { version = "0.6", features = ["all"] }
 bytes = "1.10"
 pin-project-lite = "0.2"
 
@@ -37,23 +37,23 @@ anyhow = "1.0"
 # Serialization & Config
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
-toml = "0.8"
+toml = "1.2"
 arc-swap = "1.7"
-base64 = "0.22"
+base64 = "0.23"
 
 # Cryptography & Compression
-aes = "0.8"
-cfb8 = "0.8"
+aes = "0.9"
+cfb8 = "0.9"
 rsa = { version = "0.10", features = ["pkcs1v15", "sha1"] }
 sha1 = { version = "0.11", features = ["oid"] }
-sha2 = "0.10"
+sha2 = "0.11"
 getrandom = { version = "0.4", features = ["sys_rng"] }
-md-5 = "0.10"
-hmac = "0.12"
+md-5 = "0.11"
+hmac = "0.13"
 flate2 = { version = "1.0", default-features = false, features = ["zlib-rs"] }
-num-bigint = "0.4"
+num-bigint = "0.5"
 uuid = { version = "1.11", features = ["v3", "v4", "serde"] }
-rand = "0.8"
+rand = "0.10"
 
 # HTTP & Network Client (Online Mode)
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
@@ -64,15 +64,15 @@ dashmap = "6.1"
 # Observability
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
-metrics = "0.24"
-metrics-exporter-prometheus = "0.16"
+metrics = "0.25"
+metrics-exporter-prometheus = "0.19"
 
 # CLI
 clap = { version = "4.5", features = ["derive", "env"] }
 
 # Testing & Benchmarking
 proptest = "1.6"
-criterion = { version = "0.5", features = ["async_tokio"] }
+criterion = { version = "0.8", features = ["async_tokio"] }
 tempfile = "3.16"
 hex = "0.4"
 
