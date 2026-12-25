@@ -90,7 +90,7 @@ pub(crate) fn default_true() -> bool {
 }
 
 fn default_config_version() -> String {
-    "2.0".to_string()
+    env!("CARGO_PKG_VERSION").to_string()
 }
 
 /// Root proxy configuration schema mapping directly to `proxy.toml`.

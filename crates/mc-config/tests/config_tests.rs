@@ -352,7 +352,7 @@ fn test_root_proxy_toml_and_default_template_parse_and_validate() {
 
     let root_mgr = ConfigManager::load_from_file(&root_copy).expect("load root proxy.toml");
     let root_cfg = root_mgr.get();
-    assert_eq!(root_cfg.config_version, "2.0");
+    assert_eq!(root_cfg.config_version, env!("CARGO_PKG_VERSION"));
     assert_eq!(root_cfg.bind_address, "0.0.0.0:25565");
     assert_eq!(root_cfg.status.motd, "<#09add3>A Thredox Server");
     assert_eq!(root_cfg.status.max_players, 500);
@@ -399,6 +399,37 @@ fn test_root_proxy_toml_and_default_template_parse_and_validate() {
 }
 
 #[test]
+fn test_config_version_tracks_the_crate_version() {
+    let repo_root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join("..");
+    let expected = format!("config-version = \"{}\"", env!("CARGO_PKG_VERSION"));
+
+    // The generated template reports the version of the running Thredox.
+    assert_eq!(
+        ProxyConfig::default().config_version,
+        env!("CARGO_PKG_VERSION")
+    );
+
+    // The shipped example configs are kept on the same version.
+    for rel in ["proxy.toml", "deploy/proxy.production.toml"] {
+        let text =
+            fs::read_to_string(repo_root.join(rel)).unwrap_or_else(|e| panic!("read {rel}: {e}"));
+        assert!(text.contains(&expected), "{rel} should contain {expected}");
+    }
+
+    // A file written by another build still loads; the value is informational only.
+    let temp_dir = tempfile::tempdir().expect("tempdir");
+    let config_path = temp_dir.path().join("proxy.toml");
+    mc_config::bootstrap_workspace(&config_path).expect("bootstrap");
+    let older =
+        mc_config::default_proxy_toml_template().replace(&expected, "config-version = \"2.0\"");
+    fs::write(&config_path, older).expect("write older config");
+    let mgr = ConfigManager::load_from_file(&config_path).expect("load older config");
+    assert_eq!(mgr.get().config_version, "2.0");
+}
+
+#[test]
 fn test_streamlined_servers_forced_hosts_advanced_query_logging_and_secret() {
     use mc_config::{ConfigurationSwitchMode, LoadBalancingMode, SignedChatPolicyMode};
 
@@ -408,7 +439,7 @@ fn test_streamlined_servers_forced_hosts_advanced_query_logging_and_secret() {
 
     let cfg_path = tmp_dir.path().join("proxy.toml");
     let toml_content = r#"
-config-version = "2.0"
+config-version = "0.1.0"
 bind = "127.0.0.1:25599"
 motd = "<green>Custom MOTD</green>"
 show-max-players = 250
@@ -697,7 +728,7 @@ fn test_inline_forwarding_secret_not_overwritten_by_default_secret_file() {
     // 1. Modern proxy.toml with explicit inline forwarding-secret and no forwarding-secret-file
     let cfg_path = tmp_dir.path().join("proxy.toml");
     let toml_with_mode = r#"
-config-version = "2.0"
+config-version = "0.1.0"
 bind = "127.0.0.1:25565"
 online-mode = false
 player-info-forwarding-mode = "modern"
@@ -715,7 +746,7 @@ try = ["lobby"]
 
     // 2. Modern proxy.toml omitting player-info-forwarding-mode while providing inline forwarding-secret
     let toml_without_mode = r#"
-config-version = "2.0"
+config-version = "0.1.0"
 bind = "127.0.0.1:25565"
 online-mode = false
 forwarding-secret = "inline-secret-no-mode"
@@ -732,7 +763,7 @@ try = ["lobby"]
 
     // 3. Empty inline forwarding-secret and no forwarding-secret-file falls back to forwarding.secret
     let toml_empty_inline = r#"
-config-version = "2.0"
+config-version = "0.1.0"
 bind = "127.0.0.1:25565"
 online-mode = false
 player-info-forwarding-mode = "modern"
@@ -757,7 +788,7 @@ try = ["lobby"]
 #[test]
 fn test_read_timeout_zero_parses_as_zero_disabled() {
     let toml_raw = r#"
-config-version = "2.0"
+config-version = "0.1.0"
 bind = "127.0.0.1:25565"
 online-mode = false
 

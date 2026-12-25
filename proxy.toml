@@ -3,8 +3,8 @@
 # Minecraft reverse proxy written in Rust (1.7.2 - 26.3)
 # ==============================================================================
 
-# Configuration schema version.
-config-version = "2.0"
+# Thredox version this file was generated for.
+config-version = "0.1.0"
 
 # Address and port to listen on for incoming Minecraft connections.
 # In Docker / Pterodactyl environments, SERVER_PORT or THREDOX_PORT overrides this automatically.

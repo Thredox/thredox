@@ -4896,7 +4896,7 @@ fn test_ip_rate_limiter_updates_on_config_hot_reload() {
     let tmp = tempfile::tempdir().expect("tempdir");
     let cfg_path = tmp.path().join("proxy.toml");
     let initial_toml = r#"
-config-version = "2.0"
+config-version = "0.1.0"
 bind = "127.0.0.1:25565"
 online-mode = false
 
