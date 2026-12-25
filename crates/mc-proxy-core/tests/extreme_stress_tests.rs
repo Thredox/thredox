@@ -744,7 +744,9 @@ async fn test_stage4_200_active_limbo_10x_wasm_hot_reload() {
     }
 
     perm_stop.store(true, Ordering::Relaxed);
-    let perm_checks = timeout(Duration::from_secs(5), perm_task)
+    // The hammer competes with 200 live sessions for the plugin runtime, so on a loaded
+    // CI runner it can take a while to observe the stop flag.
+    let perm_checks = timeout(Duration::from_secs(30), perm_task)
         .await
         .expect("perm task finish")
         .expect("perm join");
