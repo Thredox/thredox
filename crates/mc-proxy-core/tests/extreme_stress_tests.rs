@@ -381,19 +381,36 @@ async fn stress_connect_client(
 
 async fn stress_finish_config(framed: &mut Framed<TcpStream, MinecraftCodec>, proto: i32) {
     let finish_id = PacketRegistry::clientbound_finish_configuration(proto);
-    let mut saw_finish = false;
-    while let Ok(Some(Ok(pkt))) = timeout(Duration::from_secs(45), framed.next()).await {
-        if pkt.id() == finish_id {
-            saw_finish = true;
-            break;
+    let mut last_id: Option<i32> = None;
+    let stopped = loop {
+        match timeout(Duration::from_secs(45), framed.next()).await {
+            Err(_) => break "timed out".to_string(),
+            Ok(Some(Ok(pkt))) if pkt.id() == finish_id => break String::new(),
+            Ok(Some(Ok(pkt))) => last_id = Some(pkt.id()),
+            Ok(Some(Err(e))) => break format!("read error: {e}"),
+            Ok(None) => break "connection closed".to_string(),
         }
-    }
-    assert!(saw_finish, "client did not receive FinishConfiguration");
+    };
+    assert!(
+        stopped.is_empty(),
+        "client did not receive FinishConfiguration: {stopped} (last packet id before: {last_id:?})"
+    );
     let ack_id = PacketRegistry::serverbound_finish_configuration_ack(proto);
     framed
         .send(RawPacket::new(ack_id, Bytes::new()))
         .await
         .expect("send FinishConfigurationAck");
+}
+
+/// The heavy tests in this file each run a proxy and mock backends on their own runtime. They
+/// take turns so that none of them starves the others on small CI runners.
+static HEAVY_TEST_TURN: OnceLock<tokio::sync::Mutex<()>> = OnceLock::new();
+
+async fn heavy_test_turn() -> tokio::sync::MutexGuard<'static, ()> {
+    HEAVY_TEST_TURN
+        .get_or_init(|| tokio::sync::Mutex::new(()))
+        .lock()
+        .await
 }
 
 #[derive(Default)]
@@ -624,6 +641,7 @@ async fn poll_until_zero(limbo: &LimboManager, registry: &SessionRegistry) {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn test_stage4_200_active_limbo_10x_wasm_hot_reload() {
+    let _turn = heavy_test_turn().await;
     let wasm_built = ensure_limbo_example_built_path();
     let proto = 765;
     let (backend_addr, _stats, _backend_task) =
@@ -791,6 +809,7 @@ impl mc_proxy_core::LimboHookHandler for StormHook {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn test_stage4_250_limbo_storm_abrupt_rst_and_concurrent_release() {
+    let _turn = heavy_test_turn().await;
     let proto = 765;
     let (backend_addr, _stats, _backend) =
         spawn_multi_mock_backend(proto, 5555, Dimension::Overworld, false).await;
@@ -1161,6 +1180,7 @@ fn build_gzip_bomb_gz() -> Vec<u8> {
 
 #[tokio::test]
 async fn test_stage4_large_schematics_and_host_abi_abuse() {
+    let _turn = heavy_test_turn().await;
     let harness = build_stress_harness(HashMap::new(), Vec::new(), false);
     let plugin_id = "abi-schem-tester";
     let sandbox_dir = harness.temp_dir.path().join("plugins").join(plugin_id);
@@ -1426,6 +1446,7 @@ async fn test_stage4_large_schematics_and_host_abi_abuse() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn test_stage4_20x_uninterrupted_ping_pong_switches() {
+    let _turn = heavy_test_turn().await;
     for proto in [765, 777] {
         let (b1_addr, _, _b1) =
             spawn_multi_mock_backend(proto, 1001, Dimension::Overworld, true).await;
@@ -1506,6 +1527,7 @@ async fn test_stage4_20x_uninterrupted_ping_pong_switches() {
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn test_stage4_malicious_packet_and_spoof_bombardment() {
+    let _turn = heavy_test_turn().await;
     let proto = 765;
     let (backend_addr, stats, _backend) =
         spawn_multi_mock_backend(proto, 3030, Dimension::Overworld, false).await;
