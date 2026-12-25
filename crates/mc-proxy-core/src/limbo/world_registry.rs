@@ -48,7 +48,9 @@ impl LimboWorldRegistry {
 
     /// Creates a registry with explicit world count and schematic payload byte quotas.
     pub fn with_limits(max_worlds: usize, max_schematic_bytes: usize) -> Self {
-        metrics::gauge!("thredox_limbo_worlds").set(0.0);
+        // The gauge is process-wide: registering it must not reset a count another registry has
+        // already published (the session builds a placeholder manager after plugins load).
+        metrics::gauge!("thredox_limbo_worlds").increment(0.0);
         Self {
             worlds: DashMap::new(),
             world_commands: DashMap::new(),
