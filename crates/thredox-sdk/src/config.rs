@@ -108,10 +108,14 @@ mod tests {
 
     #[test]
     fn test_key_value_config_strips_utf8_bom() {
-        let raw = "\u{FEFF}interval_ms=200\r\nmessage=§b[Duyuru] §fSunucu aktif\r\nprefix=ok\n";
+        let raw =
+            "\u{FEFF}interval_ms=200\r\nmessage=§b[Announcement] §fServer is online\r\nprefix=ok\n";
         let parsed = KeyValueConfig::parse(raw);
         assert_eq!(parsed.get("interval_ms"), Some("200"));
-        assert_eq!(parsed.get("message"), Some("§b[Duyuru] §fSunucu aktif"));
+        assert_eq!(
+            parsed.get("message"),
+            Some("§b[Announcement] §fServer is online")
+        );
         assert_eq!(parsed.get("prefix"), Some("ok"));
         assert_eq!(parsed.get("\u{FEFF}interval_ms"), None);
     }

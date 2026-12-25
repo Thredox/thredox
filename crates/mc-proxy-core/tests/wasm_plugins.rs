@@ -659,7 +659,7 @@ async fn test_wasm_real_hub_plugin_command_and_server_switch() {
                 saw_switch = true;
             }
             PlayerSessionEvent::SendTitle { title, .. } => {
-                assert!(title.contains("Lobiye"));
+                assert!(title.contains("Welcome to the lobby"));
                 saw_title = true;
             }
             _ => {}
@@ -688,7 +688,7 @@ async fn test_wasm_real_hub_plugin_command_and_server_switch() {
         protocol_version: 777,
     };
     match engine.execute(&src2, "/lobby") {
-        CommandAction::Reply(msg) => assert!(msg.contains("Zaten lobi (lobby)")),
+        CommandAction::Reply(msg) => assert!(msg.contains("already in the lobby (lobby)")),
         other => panic!("Expected already-in-lobby reply, got {other:?}"),
     }
     let mut p2_switched = false;
@@ -696,7 +696,7 @@ async fn test_wasm_real_hub_plugin_command_and_server_switch() {
     while let Ok(ev) = rx2.try_recv() {
         match ev {
             PlayerSessionEvent::SwitchServer(_) => p2_switched = true,
-            PlayerSessionEvent::SendActionBar(msg) if msg.contains("Zaten lobi") => {
+            PlayerSessionEvent::SendActionBar(msg) if msg.contains("already in the lobby") => {
                 p2_actionbar = true;
             }
             _ => {}
@@ -746,7 +746,7 @@ async fn test_wasm_real_maintenance_plugin_mutates_motd_and_blocks_login() {
 
     let engine = CommandEngine::new(cfg, router, registry.clone(), plugin_mgr);
     assert!(engine.has_root("maintenance"));
-    assert!(engine.has_root("bakim"));
+    assert!(!engine.has_root("bakim"));
 
     // Register online non-whitelisted player
     let steve_uuid = Uuid::new_v4();
@@ -771,17 +771,17 @@ async fn test_wasm_real_maintenance_plugin_mutates_motd_and_blocks_login() {
         protocol_version: 777,
     };
     match engine.execute(&non_admin, "/maintenance on") {
-        CommandAction::Reply(msg) => assert!(msg.contains("yetkisi gerekli")),
+        CommandAction::Reply(msg) => assert!(msg.contains("permission to use this command")),
         other => panic!("Expected permission denial, got {other:?}"),
     }
 
     // 1. Enable maintenance via console
     match engine.execute(&CommandSource::Console, "/maintenance on") {
-        CommandAction::Reply(msg) => assert!(msg.contains("AÇILDI")),
+        CommandAction::Reply(msg) => assert!(msg.contains("ENABLED")),
         other => panic!("Expected maintenance enabled reply, got {other:?}"),
     }
     match steve_rx.try_recv().expect("non-whitelisted player kick") {
-        PlayerSessionEvent::Kick(reason) => assert!(reason.contains("bakım moduna")),
+        PlayerSessionEvent::Kick(reason) => assert!(reason.contains("maintenance mode")),
         other => panic!("Expected Kick event, got {other:?}"),
     }
 
@@ -797,7 +797,7 @@ async fn test_wasm_real_maintenance_plugin_mutates_motd_and_blocks_login() {
         ProxyEvent::ProxyPing { motd, .. } => {
             assert_eq!(
                 motd,
-                "<gradient:#ff5555:#ffaa00>Thredox Bakım Modu Aktif</gradient>"
+                "<gradient:#ff5555:#ffaa00>Thredox Maintenance Mode Active</gradient>"
             );
         }
         _ => panic!("Expected ProxyPing"),
@@ -818,7 +818,9 @@ async fn test_wasm_real_maintenance_plugin_mutates_motd_and_blocks_login() {
             ..
         } => {
             assert!(!allowed);
-            assert!(deny_reason.unwrap_or_default().contains("bakımdadır"));
+            assert!(deny_reason
+                .unwrap_or_default()
+                .contains("under maintenance"));
         }
         _ => panic!("Expected PreLogin"),
     }
@@ -842,7 +844,7 @@ async fn test_wasm_real_maintenance_plugin_mutates_motd_and_blocks_login() {
 
     // 5. Turn maintenance off -> MOTD and PreLogin return to normal
     match engine.execute(&CommandSource::Console, "/maintenance off") {
-        CommandAction::Reply(msg) => assert!(msg.contains("KAPATILDI")),
+        CommandAction::Reply(msg) => assert!(msg.contains("DISABLED")),
         other => panic!("Expected maintenance off reply, got {other:?}"),
     }
     let mut ping_normal = ProxyEvent::ProxyPing {

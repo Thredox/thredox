@@ -51,7 +51,6 @@ impl Plugin for MaintenancePlugin {
             .filter(|s| !s.is_empty())
             .collect();
         proxy::register_command("maintenance");
-        proxy::register_command("bakim");
         log::info(&format!(
             "thredox-maintenance loaded (enabled={}, whitelist_count={})",
             self.enabled,
@@ -61,22 +60,28 @@ impl Plugin for MaintenancePlugin {
 
     fn on_proxy_ping(&mut self, _motd: &str, _online: i32, _max: i32) {
         if self.enabled {
-            event::set_ping_motd("<gradient:#ff5555:#ffaa00>Thredox Bakım Modu Aktif</gradient>");
+            event::set_ping_motd(
+                "<gradient:#ff5555:#ffaa00>Thredox Maintenance Mode Active</gradient>",
+            );
         }
     }
 
     fn on_pre_login(&mut self, username: &str, _ip: &str) {
         if self.enabled && !self.is_whitelisted(username) {
-            event::deny_login("§cSunucu şu anda bakımdadır. Lütfen daha sonra tekrar deneyin.");
+            event::deny_login(
+                "§cThe server is currently under maintenance. Please try again later.",
+            );
         }
     }
 
     fn on_command(&mut self, sender: CommandSender, cmd: &str, args: &[&str]) {
-        if cmd != "maintenance" && cmd != "bakim" {
+        if cmd != "maintenance" {
             return;
         }
         if !sender.has_permission("thredox.maintenance.admin") {
-            event::reply("§cBu komutu kullanmak için 'thredox.maintenance.admin' yetkisi gerekli!");
+            event::reply(
+                "§cYou need the 'thredox.maintenance.admin' permission to use this command!",
+            );
             return;
         }
 
@@ -86,43 +91,50 @@ impl Plugin for MaintenancePlugin {
                 self.save_state();
                 for online in proxy::online_players() {
                     if !self.is_whitelisted(&online.username) {
-                        player::kick(online.uuid, "§cSunucu bakım moduna alındı!");
+                        player::kick(online.uuid, "§cThe server is now in maintenance mode!");
                     }
                 }
-                event::reply("§aBakım modu AÇILDI! Whitelist dışındaki oyuncular çıkarıldı.");
+                event::reply(
+                    "§aMaintenance mode ENABLED! Players not on the whitelist have been kicked.",
+                );
             }
             ["off"] => {
                 self.enabled = false;
                 self.save_state();
-                event::reply("§eBakım modu KAPATILDI! Sunucu artık herkese açık.");
+                event::reply("§eMaintenance mode DISABLED! The server is open to everyone again.");
             }
             ["add", name] => {
                 if !self.is_whitelisted(name) {
                     self.whitelist.push((*name).to_string());
                     self.save_state();
                 }
-                event::reply(&format!("§a'{}' bakım whitelist'ine eklendi.", name));
+                event::reply(&format!(
+                    "§a'{}' was added to the maintenance whitelist.",
+                    name
+                ));
             }
             ["remove", name] => {
                 self.whitelist.retain(|u| !u.eq_ignore_ascii_case(name));
                 self.save_state();
-                event::reply(&format!("§e'{}' bakım whitelist'inden çıkarıldı.", name));
+                event::reply(&format!(
+                    "§e'{}' was removed from the maintenance whitelist.",
+                    name
+                ));
             }
             ["status"] | [] => {
-                let status = if self.enabled {
-                    "§cAÇIK"
-                } else {
-                    "§aKAPALI"
-                };
+                let status = if self.enabled { "§cON" } else { "§aOFF" };
                 let wl = if self.whitelist.is_empty() {
-                    "(boş)".to_string()
+                    "(none)".to_string()
                 } else {
                     self.whitelist.join(", ")
                 };
-                event::reply(&format!("§bBakım Modu: {} §7| Whitelist: §f{}", status, wl));
+                event::reply(&format!(
+                    "§bMaintenance Mode: {} §7| Whitelist: §f{}",
+                    status, wl
+                ));
             }
             _ => {
-                event::reply("§eKullanım: /maintenance <on|off|add <isim>|remove <isim>|status>");
+                event::reply("§eUsage: /maintenance <on|off|add <name>|remove <name>|status>");
             }
         }
     }

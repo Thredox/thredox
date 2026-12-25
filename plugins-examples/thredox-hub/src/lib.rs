@@ -44,14 +44,14 @@ impl Plugin for HubPlugin {
         match sender {
             CommandSender::Console => {
                 event::reply(&format!(
-                    "§eKullanım: Oyuncular /hub veya /lobby ile '{}' sunucusuna bağlanabilir.",
+                    "§eUsage: Players can use /hub or /lobby to connect to '{}'.",
                     target
                 ));
             }
             CommandSender::Player(uuid) => {
                 if let Some(current) = player::current_server(uuid) {
                     if current.eq_ignore_ascii_case(target) {
-                        let msg = format!("§eZaten lobi ({}) sunucusundasın!", target);
+                        let msg = format!("§eYou are already in the lobby ({})!", target);
                         player::send_actionbar(uuid, &msg);
                         event::reply(&msg);
                         return;
@@ -60,13 +60,13 @@ impl Plugin for HubPlugin {
                 player::switch_server(uuid, target);
                 player::send_title(
                     uuid,
-                    "§bLobiye Hoş Geldin!",
-                    &format!("§7{} sunucusuna bağlanılıyor...", target),
+                    "§bWelcome to the lobby!",
+                    &format!("§7Connecting to {}...", target),
                     10,
                     40,
                     10,
                 );
-                let msg = format!("§a{} sunucusuna aktarılıyorsun...", target);
+                let msg = format!("§aSending you to {}...", target);
                 player::send_actionbar(uuid, &msg);
                 event::reply(&msg);
             }

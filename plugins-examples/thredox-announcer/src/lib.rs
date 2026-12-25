@@ -4,8 +4,8 @@ use thredox_sdk::config::KeyValueConfig;
 use thredox_sdk::{event, log, proxy, scheduler, CommandSender, Plugin, PluginMeta};
 
 const DEFAULT_CONFIG: &str = "interval_ms=30000\n\
-message=§b[Duyuru] §fThredox Proxy üzerinde şu an §e{online} §foyuncu çevrimiçi!\n\
-message=§a[İpucu] §fLobiye dönmek için §e/hub §fkomutunu kullanabilirsiniz.\n";
+message=§b[Announcement] §fThere are §e{online} §fplayers online on the network!\n\
+message=§a[Tip] §fUse §e/hub §fto get back to the lobby.\n";
 
 #[derive(Default)]
 struct AnnouncerPlugin {
@@ -77,17 +77,19 @@ impl Plugin for AnnouncerPlugin {
             return;
         }
         if !sender.has_permission("thredox.announcer.admin") {
-            event::reply("§cBu komutu kullanmak için 'thredox.announcer.admin' yetkisi gerekli!");
+            event::reply(
+                "§cYou need the 'thredox.announcer.admin' permission to use this command!",
+            );
             return;
         }
         if args.is_empty() {
-            event::reply("§eKullanım: /announce <mesaj>");
+            event::reply("§eUsage: /announce <message>");
             return;
         }
         let online = proxy::online_count().to_string();
         let msg = args.join(" ").replace("{online}", &online);
-        proxy::broadcast(&format!("§b[Duyuru] §f{}", msg));
-        event::reply("§aDuyuru tüm ağa yayınlandı.");
+        proxy::broadcast(&format!("§b[Announcement] §f{}", msg));
+        event::reply("§aAnnouncement sent to the whole network.");
     }
 }
 

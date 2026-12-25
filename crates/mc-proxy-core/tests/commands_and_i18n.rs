@@ -13,9 +13,9 @@ fn test_parse_command_never_swallows_normal_chat_or_movement() {
     use mc_protocol::{write_string, RawPacket};
     use mc_proxy_core::parse_command;
 
-    // 1. Normal chat starting with "server çöktü" in 1.18.2 (protocol 758, ChatMessage ID 0x03)
+    // 1. Normal chat starting with "server crashed" in 1.18.2 (protocol 758, ChatMessage ID 0x03)
     let mut buf = BytesMut::new();
-    write_string(&mut buf, "server çöktü");
+    write_string(&mut buf, "server crashed");
     let chat_pkt_118 = RawPacket::new(0x03, buf.freeze());
     assert_eq!(
         parse_command(&chat_pkt_118, 758),
@@ -23,9 +23,9 @@ fn test_parse_command_never_swallows_normal_chat_or_movement() {
         "Normal chat without slash must not be parsed as command in 1.18.2"
     );
 
-    // 2. Normal chat starting with "server çöktü" in 1.20.4 (protocol 765, PlayerChat ID 0x05)
+    // 2. Normal chat starting with "server crashed" in 1.20.4 (protocol 765, PlayerChat ID 0x05)
     let mut buf = BytesMut::new();
-    write_string(&mut buf, "server çöktü");
+    write_string(&mut buf, "server crashed");
     let chat_pkt_1204 = RawPacket::new(0x05, buf.freeze());
     assert_eq!(
         parse_command(&chat_pkt_1204, 765),
@@ -1405,7 +1405,7 @@ fn test_text_component_legacy_section_codes_serialize_as_modern_json_spans() {
     use mc_proxy_core::TextComponent;
 
     // Vanilla Minecraft formatting order: color first, then formatting (e.g., §f§l); color after bold resets bold
-    let legacy_input = "§b[Duyuru] §f§lMesaj";
+    let legacy_input = "§b[Announcement] §f§lMessage";
     let parsed = TextComponent::parse(legacy_input);
 
     // Modern 1.16+ (735), 1.20.4 (765), and 26.3 (777): structured JSON/NBT spans without raw '§'
@@ -1420,13 +1420,13 @@ fn test_text_component_legacy_section_codes_serialize_as_modern_json_spans() {
         assert!(
             extra
                 .iter()
-                .any(|s| s["text"] == "[Duyuru] " && s["color"] == "aqua"),
+                .any(|s| s["text"] == "[Announcement] " && s["color"] == "aqua"),
             "Expected aqua span in {proto}: {json_str}"
         );
         assert!(
             extra
                 .iter()
-                .any(|s| s["text"] == "Mesaj" && s["color"] == "white" && s["bold"] == true),
+                .any(|s| s["text"] == "Message" && s["color"] == "white" && s["bold"] == true),
             "Expected bold white span in {proto}: {json_str}"
         );
 
@@ -1436,7 +1436,7 @@ fn test_text_component_legacy_section_codes_serialize_as_modern_json_spans() {
             "Anonymous NBT must parse for proto {proto}"
         );
         let plain = extract_text_from_nbt(&nbt_bytes).expect("extract text");
-        assert_eq!(plain, "[Duyuru] Mesaj");
+        assert_eq!(plain, "[Announcement] Message");
     }
 
     // Color code after §l must reset bold per vanilla Minecraft rules
@@ -1471,7 +1471,7 @@ fn test_text_component_legacy_section_codes_serialize_as_modern_json_spans() {
         let json_val = parsed.to_json_value(legacy_proto);
         let text_field = json_val["text"].as_str().unwrap_or("");
         assert!(
-            text_field.contains("[Duyuru]"),
+            text_field.contains("[Announcement]"),
             "Pre-1.16 proto {legacy_proto} must keep readable text: {json_val}"
         );
     }

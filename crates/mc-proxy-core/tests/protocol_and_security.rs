@@ -340,24 +340,24 @@ fn test_kick_reason_json_and_nbt_extraction() {
 
     // 1. JSON disconnect component
     let json_str = json!({
-        "text": "Bakim: Sunucu 10 dakika bakimdadir"
+        "text": "Maintenance: Server is down for 10 minutes"
     })
     .to_string();
     let extracted_json = extract_text_from_json(&json_str);
     assert!(
-        extracted_json.contains("Bakim"),
-        "Must extract Bakim from JSON"
+        extracted_json.contains("Maintenance"),
+        "Must extract Maintenance from JSON"
     );
 
     // 2. Anonymous NBT disconnect component (1.20.5+ / 765+)
     let nbt_comp = json!({
-        "text": "Bakim yapilmaktadir"
+        "text": "Maintenance in progress"
     });
     let nbt_bytes = json_to_anonymous_nbt(&nbt_comp, 765);
     let extracted_nbt = extract_text_from_nbt(&nbt_bytes).expect("extract from nbt");
     assert!(
-        extracted_nbt.contains("Bakim"),
-        "Must extract Bakim from Anonymous NBT component"
+        extracted_nbt.contains("Maintenance"),
+        "Must extract Maintenance from Anonymous NBT component"
     );
 }
 
@@ -1456,14 +1456,14 @@ fn test_play_and_config_disconnect_nbt_vs_legacy_json() {
 
     // 1. Play state on 1.20.4 (765) and 26.3 (777) must encode Anonymous NBT (starts with TAG_Compound = 0x0A)
     for proto in [765, 777] {
-        let pkt = create_disconnect_packet(ConnectionState::Play, proto, "Bakım modu aktif");
+        let pkt = create_disconnect_packet(ConnectionState::Play, proto, "Maintenance mode active");
         assert_eq!(
             pkt.payload()[0],
             0x0A,
             "Play disconnect must be NBT for proto {proto}"
         );
         let text = extract_text_from_nbt(pkt.payload()).expect("extract nbt");
-        assert_eq!(text, "Bakım modu aktif");
+        assert_eq!(text, "Maintenance mode active");
 
         let raw_pkt = create_disconnect_packet_raw_json(
             ConnectionState::Configuration,
