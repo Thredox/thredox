@@ -52,7 +52,7 @@ Backend servers are listed under `[servers]` in `proxy.toml`:
 
 ```toml
 [servers]
-lobby = "127.0.0.1:25569"
+lobby = "127.0.0.1:25566"
 survival = "127.0.0.1:25567"
 
 # Servers tried in order when a player logs in or loses their connection

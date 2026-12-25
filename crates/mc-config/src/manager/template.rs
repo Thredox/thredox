@@ -63,7 +63,7 @@ use-client-locale = true
 # Configure your backend servers here. Format: name = "host:port"
 # For restricted servers, either list them in 'restricted' below or use:
 # staff = { address = "127.0.0.1:25570", restricted = true }
-lobby = "127.0.0.1:25569"
+lobby = "127.0.0.1:25566"
 survival = "127.0.0.1:25567"
 
 # Priority order in which servers are tried on login or unexpected backend disconnect.
