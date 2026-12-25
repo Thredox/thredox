@@ -52,31 +52,6 @@ impl TransitionTimeouts {
     }
 }
 
-#[cfg(test)]
-mod transition_timeout_tests {
-    use super::TransitionTimeouts;
-    use std::time::Duration;
-
-    #[test]
-    fn default_setting_gives_the_production_limits() {
-        let timeouts = TransitionTimeouts::from_handshake_timeout(5);
-        assert_eq!(
-            timeouts.client_ack(),
-            TransitionTimeouts::PRODUCTION.client_ack()
-        );
-        assert_eq!(timeouts.finish_ack(), Duration::from_secs(10));
-        assert_eq!(timeouts.overall(), Duration::from_secs(20));
-    }
-
-    #[test]
-    fn zero_setting_falls_back_to_one_second() {
-        assert_eq!(
-            TransitionTimeouts::from_handshake_timeout(0).client_ack(),
-            Duration::from_secs(1)
-        );
-    }
-}
-
 /// Extracts a clean human-readable kick reason from a Configuration `Disconnect` packet payload.
 pub(crate) fn decode_config_disconnect_reason(payload: &[u8], protocol_version: i32) -> String {
     let raw_reason = if protocol_version >= 765 {
@@ -573,4 +548,29 @@ pub(crate) async fn bridge_configuration_phase_tracked(
     Err(ProxyError::Disconnected(
         "Configuration transition timed out".into(),
     ))
+}
+
+#[cfg(test)]
+mod transition_timeout_tests {
+    use super::TransitionTimeouts;
+    use std::time::Duration;
+
+    #[test]
+    fn default_setting_gives_the_production_limits() {
+        let timeouts = TransitionTimeouts::from_handshake_timeout(5);
+        assert_eq!(
+            timeouts.client_ack(),
+            TransitionTimeouts::PRODUCTION.client_ack()
+        );
+        assert_eq!(timeouts.finish_ack(), Duration::from_secs(10));
+        assert_eq!(timeouts.overall(), Duration::from_secs(20));
+    }
+
+    #[test]
+    fn zero_setting_falls_back_to_one_second() {
+        assert_eq!(
+            TransitionTimeouts::from_handshake_timeout(0).client_ack(),
+            Duration::from_secs(1)
+        );
+    }
 }
