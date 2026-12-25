@@ -4,7 +4,7 @@ use thredox_sdk::config::KeyValueConfig;
 use thredox_sdk::{event, log, proxy, scheduler, CommandSender, Plugin, PluginMeta};
 
 const DEFAULT_CONFIG: &str = "interval_ms=30000\n\
-message=§b[Announcement] §fThere are §e{online} §fplayers online on the network!\n\
+message=§b[Announcement] §fPlayers online: §e{online}\n\
 message=§a[Tip] §fUse §e/hub §fto get back to the lobby.\n";
 
 #[derive(Default)]
