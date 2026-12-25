@@ -8,8 +8,6 @@ dumps/
 *.exe
 *.wasm
 forwarding.secret
-benchmarks/.cache/
-benchmarks/.tmp/
 .env
 .DS_Store
 Thumbs.db

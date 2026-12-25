@@ -114,7 +114,6 @@ Copy the `.wasm` files from `plugins-examples/dist/` into your server's `plugins
 | `crates/mc-loadgen` | Load generator and mock backend for benchmarks |
 | `plugins-examples` | Example plugins |
 | `tests` | Integration tests |
-| `benchmarks` | Benchmark results |
 | `fuzz` | Fuzz targets |
 | `docker`, `deploy`, `pterodactyl` | Container and hosting files |
 
