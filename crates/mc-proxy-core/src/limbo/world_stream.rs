@@ -55,6 +55,7 @@ pub(super) async fn cleanup_client_play_state(
 pub(super) async fn transition_play_to_config(
     client_framed: &mut Framed<DynamicStream<TcpStream>, MinecraftCodec>,
     proto: i32,
+    client_ack: Duration,
 ) -> Result<(), ProxyError> {
     let start_id = PacketRegistry::clientbound_start_configuration(proto).ok_or_else(|| {
         ProxyError::Protocol(mc_protocol::ProtocolError::Custom(
@@ -72,7 +73,7 @@ pub(super) async fn transition_play_to_config(
         .await
         .map_err(ProxyError::Protocol)?;
 
-    let deadline = tokio::time::Instant::now() + Duration::from_secs(5);
+    let deadline = tokio::time::Instant::now() + client_ack;
     while tokio::time::Instant::now() < deadline {
         match timeout(Duration::from_secs(1), client_framed.next()).await {
             Ok(Some(Ok(pkt))) if pkt.id() == ack_id => return Ok(()),

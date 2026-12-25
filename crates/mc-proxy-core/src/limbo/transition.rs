@@ -56,7 +56,12 @@ pub(super) async fn transition_runtime_to_world(
         if version.has_configuration_state() {
             // transition_play_to_config drains all in-flight pre-Ack Play packets before Configuration.
             rt.last_ka_sent = None;
-            transition_play_to_config(client_framed, proto).await?;
+            let client_ack =
+                crate::session::config_phase::TransitionTimeouts::from_handshake_timeout(
+                    session.config.load().security.handshake_timeout_secs,
+                )
+                .client_ack();
+            transition_play_to_config(client_framed, proto, client_ack).await?;
             let _ = apply_target_world_state(rt, next_world, world_id, spawn, gamemode);
 
             run_virtual_configuration_phase(

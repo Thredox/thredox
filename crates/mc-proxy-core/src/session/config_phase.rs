@@ -19,6 +19,64 @@ use tokio_util::codec::Framed;
 use tracing::warn;
 use uuid::Uuid;
 
+/// Time limits for a configuration transition between a client and a backend.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct TransitionTimeouts {
+    base_secs: u64,
+}
+
+impl TransitionTimeouts {
+    /// Limits for callers that have no configuration: a 5 second base.
+    pub(crate) const PRODUCTION: Self = Self { base_secs: 5 };
+
+    /// Uses `handshake-timeout-secs` as the base, counting a zero setting as one second.
+    pub(crate) fn from_handshake_timeout(secs: u64) -> Self {
+        Self {
+            base_secs: secs.max(1),
+        }
+    }
+
+    /// Time the client has to acknowledge `StartConfiguration`.
+    pub(crate) const fn client_ack(self) -> Duration {
+        Duration::from_secs(self.base_secs)
+    }
+
+    /// Time the client has to acknowledge `FinishConfiguration`.
+    pub(crate) const fn finish_ack(self) -> Duration {
+        Duration::from_secs(self.base_secs * 2)
+    }
+
+    /// Upper bound for the whole bridge between client and backend.
+    pub(crate) const fn overall(self) -> Duration {
+        Duration::from_secs(self.base_secs * 4)
+    }
+}
+
+#[cfg(test)]
+mod transition_timeout_tests {
+    use super::TransitionTimeouts;
+    use std::time::Duration;
+
+    #[test]
+    fn default_setting_gives_the_production_limits() {
+        let timeouts = TransitionTimeouts::from_handshake_timeout(5);
+        assert_eq!(
+            timeouts.client_ack(),
+            TransitionTimeouts::PRODUCTION.client_ack()
+        );
+        assert_eq!(timeouts.finish_ack(), Duration::from_secs(10));
+        assert_eq!(timeouts.overall(), Duration::from_secs(20));
+    }
+
+    #[test]
+    fn zero_setting_falls_back_to_one_second() {
+        assert_eq!(
+            TransitionTimeouts::from_handshake_timeout(0).client_ack(),
+            Duration::from_secs(1)
+        );
+    }
+}
+
 /// Extracts a clean human-readable kick reason from a Configuration `Disconnect` packet payload.
 pub(crate) fn decode_config_disconnect_reason(payload: &[u8], protocol_version: i32) -> String {
     let raw_reason = if protocol_version >= 765 {
@@ -151,6 +209,7 @@ pub async fn bridge_configuration_phase_full(
         i18n,
         &mut client_in_config,
         &mut client_failed,
+        TransitionTimeouts::PRODUCTION,
     )
     .await
 }
@@ -173,6 +232,7 @@ pub(crate) async fn bridge_configuration_phase_tracked(
     i18n: Option<&crate::i18n::I18nCatalog>,
     client_in_config: &mut bool,
     client_failed: &mut bool,
+    timeouts: TransitionTimeouts,
 ) -> Result<RawPacket, ProxyError> {
     *client_failed = false;
     let local_pack_hashes = Arc::new(Mutex::new(HashMap::<Uuid, String>::new()));
@@ -207,7 +267,7 @@ pub(crate) async fn bridge_configuration_phase_tracked(
     let mut client_acked_finish = false;
     let mut finish_ack_deadline: Option<tokio::time::Instant> = None;
     let start_time = tokio::time::Instant::now();
-    let max_wait = Duration::from_secs(20);
+    let max_wait = timeouts.overall();
     let overall_deadline = start_time + max_wait;
 
     while start_time.elapsed() < max_wait {
@@ -292,7 +352,8 @@ pub(crate) async fn bridge_configuration_phase_tracked(
                             }
                             finish_sent = true;
                             if !client_acked_finish {
-                                finish_ack_deadline = Some(tokio::time::Instant::now() + Duration::from_secs(10));
+                                finish_ack_deadline =
+                                    Some(tokio::time::Instant::now() + timeouts.finish_ack());
                             }
                             continue;
                         }

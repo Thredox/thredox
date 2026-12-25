@@ -84,6 +84,11 @@ pub async fn run_limbo_session(
         })
     });
     let announce_commands = cfg_snap.announce_proxy_commands;
+    let transition_client_ack =
+        crate::session::config_phase::TransitionTimeouts::from_handshake_timeout(
+            cfg_snap.security.handshake_timeout_secs,
+        )
+        .client_ack();
     drop(cfg_snap);
 
     let initial_client_vd = client_view_distance_from_tracker(tracker);
@@ -132,7 +137,7 @@ pub async fn run_limbo_session(
 
     if version.has_configuration_state() {
         if limbo_cfg.from_play {
-            transition_play_to_config(client_framed, proto).await?;
+            transition_play_to_config(client_framed, proto, transition_client_ack).await?;
         }
         run_virtual_configuration_phase(
             session,

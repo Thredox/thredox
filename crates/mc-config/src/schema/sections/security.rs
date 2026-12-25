@@ -14,6 +14,8 @@ pub struct SecurityConfig {
     pub max_connections_per_ip: u32,
     pub rate_limit_per_second: u32,
     pub rate_limit_burst: u32,
+    /// Seconds a client has to send its first packet after connecting. It is also the base for
+    /// the limits of a configuration transition (server switches and Limbo).
     pub handshake_timeout_secs: u64,
     pub login_timeout_secs: u64,
     #[serde(default = "default_connection_timeout")]

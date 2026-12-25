@@ -2,6 +2,7 @@ use super::SwitchParams;
 use crate::crypto_stream::DynamicStream;
 use crate::error::ProxyError;
 use crate::router::BackendServer;
+use crate::session::config_phase::TransitionTimeouts;
 use crate::session::state_tracker::SessionStateTracker;
 use crate::session::{
     create_disconnect_packet, encode_registered_channels_packet, encode_serverbound_brand_packet,
@@ -123,6 +124,9 @@ pub(crate) async fn switch_strict_config_tracked(
 ) -> Result<RawPacket, ProxyError> {
     let proto = params.protocol_version;
     let target_name = params.target_name;
+    let timeouts = TransitionTimeouts::from_handshake_timeout(
+        session.config.load().security.handshake_timeout_secs,
+    );
 
     if !state.client_in_config {
         // Strict Mode (Vanilla standard): Reconfigure client via StartConfiguration -> AcknowledgeConfiguration -> bridge -> FinishConfiguration
@@ -147,7 +151,7 @@ pub(crate) async fn switch_strict_config_tracked(
                     "Unsupported AcknowledgeConfiguration protocol".into(),
                 ))
             })?;
-        let ack_timeout = Duration::from_secs(5);
+        let ack_timeout = timeouts.client_ack();
         let deadline = tokio::time::Instant::now() + ack_timeout;
         let mut client_acked = false;
         while tokio::time::Instant::now() < deadline {
@@ -217,6 +221,7 @@ pub(crate) async fn switch_strict_config_tracked(
         Some(&session.i18n),
         &mut state.client_in_config,
         &mut state.client_failed,
+        timeouts,
     )
     .await
     {
