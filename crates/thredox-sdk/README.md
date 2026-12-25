@@ -106,5 +106,5 @@ In addition to `meta`, `on_load`, `on_unload`, `on_proxy_initialize`, `on_proxy_
 
 - **Path Jail:** `config::read_file` / `write_file` strictly isolate every plugin to `plugins/<plugin_id>/`. Any key containing `..`, `/`, `\`, `:`, leading `.`, or absolute paths is immediately rejected (`-1`) with a security warning on the host.
 - **File Limit:** Config files are capped at `256 KiB` and symlinks are rejected.
-- **Fuel Metering:** Each hook invocation runs inside a deterministic `wasmi` fuel budget (`2,000,000` instructions) so infinite loops cannot stall the proxy.
+- **Fuel Metering:** Each hook invocation runs inside a deterministic `wasmi` fuel budget (`4,000,000` instructions) so infinite loops cannot stall the proxy.
 - **Clean Hot-Reload:** `/thredox reload` invokes `on_unload`, cancels all plugin scheduler tasks, unregisters plugin commands, and loads fresh `.wasm` modules with zero duplicate triggers.

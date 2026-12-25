@@ -153,7 +153,13 @@ fn run_os_monitor_loop(
     idle_rss_kb_hint: Option<u64>,
     stop_flag: Arc<AtomicBool>,
 ) -> OsMetricsSummary {
-    let mut sys = System::new();
+    // sysinfo can fail to start on a platform it does not fully support.
+    let Ok(mut sys) = System::new() else {
+        return OsMetricsSummary {
+            logical_cpus: 1,
+            ..Default::default()
+        };
+    };
     sys.refresh_cpu_list(sysinfo::CpuRefreshKind::nothing());
     let logical_cpus = sys.cpus().len().max(1);
 
@@ -249,7 +255,9 @@ fn run_os_monitor_loop(
 }
 
 pub fn sample_process_snapshot(target: &ProcessTarget) -> (Option<u32>, u64, Option<usize>) {
-    let mut sys = System::new();
+    let Ok(mut sys) = System::new() else {
+        return (None, 0, None);
+    };
     refresh_target(&mut sys, target);
     if let Some(p) = find_target_process(&sys, target) {
         let pid = p.pid().as_u32();

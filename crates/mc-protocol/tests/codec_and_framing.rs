@@ -257,6 +257,44 @@ fn test_aes128_cfb8_stream_encryption() {
 }
 
 #[test]
+fn test_aes128_cfb8_known_answer() {
+    // Reference ciphertexts come from OpenSSL, an independent implementation:
+    // printf '<plaintext>' | openssl enc -aes-128-cfb8 -K <key> -iv <iv> -nopad
+    struct Case {
+        key: [u8; 16],
+        iv: [u8; 16],
+        plaintext: &'static [u8],
+        ciphertext: &'static str,
+    }
+    let cases = [
+        Case {
+            key: [0x42; 16],
+            iv: [0x24; 16],
+            plaintext: b"hello world! this is my plaintext.",
+            ciphertext: "33b356ce9184290c4c8facc1c0b1f918d5475aeb75b88c161ca65bdf05c7137ff4b0",
+        },
+        Case {
+            key: [0x5A; 16],
+            iv: [0xA5; 16],
+            plaintext: b"Minecraft Protocol Encryption Roundtrip across packets!",
+            ciphertext: concat!(
+                "037eb280a35af05608ad8ead60134fbff8bc28109b88a583f78bdda1344f5270",
+                "7e2a23aa447c18e0d9e90c390ac6636dad91f5eb17273f"
+            ),
+        },
+    ];
+
+    for case in cases {
+        let ciphertext = hex::decode(case.ciphertext).expect("reference ciphertext is hex");
+        let mut buffer = case.plaintext.to_vec();
+        Aes128Cfb8Encryptor::new(&case.key, &case.iv).encrypt(&mut buffer);
+        assert_eq!(buffer, ciphertext, "encrypting with key {:?}", case.key);
+        Aes128Cfb8Decryptor::new(&case.key, &case.iv).decrypt(&mut buffer);
+        assert_eq!(buffer, case.plaintext, "decrypting with key {:?}", case.key);
+    }
+}
+
+#[test]
 fn test_cfb8_stream_arbitrary_chunk_lengths() {
     let key = [0x5Au8; 16];
     let iv = [0xA5u8; 16];

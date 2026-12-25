@@ -8,8 +8,7 @@ pub use template::default_proxy_toml_template;
 use crate::error::ConfigError;
 use crate::schema::{ForwardingMode, ProxyConfig};
 use arc_swap::ArcSwap;
-use rand::distributions::{Alphanumeric, DistString};
-use rand::rngs::OsRng;
+use rand::distr::{Alphanumeric, SampleString};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -29,7 +28,7 @@ pub struct BootstrapResult {
 
 /// Generates a cryptographically secure 32-character (32-byte) alphanumeric forwarding secret.
 pub fn generate_forwarding_secret() -> String {
-    Alphanumeric.sample_string(&mut OsRng, 32)
+    Alphanumeric.sample_string(&mut rand::rng(), 32)
 }
 
 fn resolve_workspace_dir(base_dir: &Path, configured: &str, fallback: &str) -> PathBuf {

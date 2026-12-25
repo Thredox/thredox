@@ -48,10 +48,9 @@ pub(crate) fn allocate_guest_slot(
     if current_bytes < end {
         let current_pages = mem.size(&rt.store);
         let deficit = end - current_bytes;
-        let pages_usize = deficit.div_ceil(WASM_PAGE_BYTES);
-        let pages = u32::try_from(pages_usize).ok()?;
+        let pages = u64::try_from(deficit.div_ceil(WASM_PAGE_BYTES)).ok()?;
         let target_pages = current_pages.checked_add(pages)?;
-        if target_pages > WASM_MAX_MEMORY_PAGES {
+        if target_pages > u64::from(WASM_MAX_MEMORY_PAGES) {
             return None;
         }
         if mem.grow(&mut rt.store, pages).is_err() {

@@ -228,7 +228,7 @@ pub(super) async fn authenticate_or_offline_profile(
     }
 
     let mut verify_token = [0u8; 4];
-    rand::RngCore::fill_bytes(&mut rand::thread_rng(), &mut verify_token);
+    rand::Rng::fill_bytes(&mut rand::rng(), &mut verify_token);
 
     let enc_req = EncryptionRequestPacket {
         server_id: "".to_string(),

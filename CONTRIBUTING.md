@@ -13,7 +13,7 @@ Every core crate (`crates/mc-*/src/`) enforces strict memory safety and reliabil
 
 ## Local Development Setup
 
-Install the Rust stable toolchain and the `wasm32-unknown-unknown` target (used by `plugins-examples/` and WASM integration tests):
+Install the Rust stable toolchain (1.95 or newer) and the `wasm32-unknown-unknown` target (used by `plugins-examples/` and WASM integration tests):
 
 ```bash
 rustup target add wasm32-unknown-unknown

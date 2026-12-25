@@ -311,7 +311,7 @@ impl ProxyServer {
         }
 
         socket.set_nonblocking(true)?;
-        socket.set_nodelay(true)?;
+        socket.set_tcp_nodelay(true)?;
         socket.bind(&addr.into())?;
         #[cfg(windows)]
         socket.listen(i32::MAX)?;
