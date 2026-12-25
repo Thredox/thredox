@@ -6,7 +6,7 @@ pub fn default_proxy_toml_template() -> &'static str {
 # ==============================================================================
 
 # Thredox version this file was generated for.
-config-version = "0.1.0"
+config-version = "0.1.1"
 
 # Address and port to listen on for incoming Minecraft connections.
 # In Docker / Pterodactyl environments, SERVER_PORT or THREDOX_PORT overrides this automatically.

@@ -1343,7 +1343,7 @@ dependencies = [
 
 [[package]]
 name = "mc-config"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "arc-swap",
  "rand",
@@ -1356,7 +1356,7 @@ dependencies = [
 
 [[package]]
 name = "mc-integration-tests"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "arc-swap",
@@ -1374,7 +1374,7 @@ dependencies = [
 
 [[package]]
 name = "mc-limbo"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "bytes",
  "flate2",
@@ -1386,7 +1386,7 @@ dependencies = [
 
 [[package]]
 name = "mc-loadgen"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "bytes",
@@ -1405,7 +1405,7 @@ dependencies = [
 
 [[package]]
 name = "mc-protocol"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "aes",
  "bytes",
@@ -1431,7 +1431,7 @@ dependencies = [
 
 [[package]]
 name = "mc-proxy-bin"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "clap",
@@ -1449,7 +1449,7 @@ dependencies = [
 
 [[package]]
 name = "mc-proxy-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "arc-swap",
  "base64 0.23.1",
@@ -1483,7 +1483,7 @@ dependencies = [
 
 [[package]]
 name = "mc-security"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64 0.23.1",
  "dashmap",
@@ -2672,7 +2672,7 @@ dependencies = [
 
 [[package]]
 name = "thredox-sdk"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "tinystr"

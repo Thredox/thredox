@@ -4,7 +4,7 @@
 # ==============================================================================
 
 # Thredox version this file was generated for.
-config-version = "0.1.0"
+config-version = "0.1.1"
 
 # Public listener address (overridden automatically by SERVER_PORT / THREDOX_PORT if present).
 # When running behind HAProxy (deploy/haproxy/haproxy.cfg), bind to 127.0.0.1:25570 and enable haproxy-protocol.
