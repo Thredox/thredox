@@ -7,6 +7,38 @@ use std::sync::atomic::Ordering;
 use std::sync::Arc;
 use uuid::Uuid;
 
+/// Parses the `"key" = "value"` lines of a language pack.
+fn template_entries(raw: &str) -> std::collections::HashMap<String, String> {
+    raw.lines()
+        .filter_map(|line| {
+            let line = line.trim();
+            let (key, value) = line.strip_prefix('"')?.split_once("\" = \"")?;
+            Some((key.to_string(), value.strip_suffix('"')?.to_string()))
+        })
+        .collect()
+}
+
+/// Placeholders such as `{server}`, sorted so that word order does not matter.
+fn placeholders(value: &str) -> Vec<&str> {
+    let mut found: Vec<&str> = Vec::new();
+    let mut rest = value;
+    while let Some(open) = rest.find('{') {
+        let after = &rest[open + 1..];
+        match after.split_once('}') {
+            Some((name, tail))
+                if !name.is_empty()
+                    && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') =>
+            {
+                found.push(name);
+                rest = tail;
+            }
+            _ => rest = after,
+        }
+    }
+    found.sort_unstable();
+    found
+}
+
 #[test]
 fn test_parse_command_never_swallows_normal_chat_or_movement() {
     use bytes::BytesMut;
@@ -923,6 +955,14 @@ fn test_i18n_all_34_locales_have_full_key_parity() {
         en_keys.len()
     );
 
+    let en_templates =
+        template_entries(mc_proxy_core::embedded_raw_toml("en_us").expect("raw en_us toml"));
+    assert_eq!(
+        en_templates.len(),
+        en_keys.len(),
+        "every en_us entry must be readable by the placeholder check"
+    );
+
     for loc in embedded {
         let raw_toml = mc_proxy_core::embedded_raw_toml(loc).expect("raw embedded toml");
         assert!(
@@ -936,6 +976,22 @@ fn test_i18n_all_34_locales_have_full_key_parity() {
             missing.is_empty() && extra.is_empty(),
             "Locale '{loc}' key parity failure! missing={missing:?}, extra={extra:?}"
         );
+
+        let loc_templates = template_entries(raw_toml);
+        assert_eq!(
+            loc_templates.len(),
+            loc_keys.len(),
+            "Locale '{loc}' has entries the placeholder check cannot read"
+        );
+        for (key, en_value) in &en_templates {
+            if let Some(value) = loc_templates.get(key) {
+                assert_eq!(
+                    placeholders(value),
+                    placeholders(en_value),
+                    "Locale '{loc}' must use the same placeholders as en_us in '{key}'"
+                );
+            }
+        }
     }
 
     let cfg = Arc::new(arc_swap::ArcSwap::from_pointee(ProxyConfig::default()));
